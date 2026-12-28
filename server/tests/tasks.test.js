@@ -231,6 +231,32 @@ describe('Tasks API', () => {
         completed: 0,
       });
     });
+
+    it('should toggle summary counts accurately across quick-complete cycles', async () => {
+      const { agent } = await registerAndGetAgent('Dan', 'dan@example.com');
+      const created = await agent.post('/api/tasks').send({
+        title: 'Quick toggle task',
+        status: 'todo',
+        dueDate: '2026-12-28',
+      });
+      const taskId = created.body.data.task._id;
+
+      await agent.patch(`/api/tasks/${taskId}`).send({ status: 'completed' });
+      expect((await agent.get('/api/tasks/summary')).body.data).toEqual({
+        total: 1,
+        todo: 0,
+        inProgress: 0,
+        completed: 1,
+      });
+
+      await agent.patch(`/api/tasks/${taskId}`).send({ status: 'todo' });
+      expect((await agent.get('/api/tasks/summary')).body.data).toEqual({
+        total: 1,
+        todo: 1,
+        inProgress: 0,
+        completed: 0,
+      });
+    });
   });
 
   describe('Task ownership', () => {

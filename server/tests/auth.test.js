@@ -100,6 +100,17 @@ describe('Authentication', () => {
       expect((await request(app).get('/api/tasks')).status).toBe(401);
     });
 
+    it('should return 400 for malformed JSON payloads', async () => {
+      const res = await request(app)
+        .post('/api/auth/login')
+        .set('Content-Type', 'application/json')
+        .send('{"email": "bad-json"');
+
+      expect(res.status).toBe(400);
+      expect(res.body.success).toBe(false);
+      expect(res.body.message).toBe('Invalid JSON payload');
+    });
+
     it('should reject an expired authentication token', async () => {
       const regRes = await request(app).post('/api/auth/register').send(validUser);
       const expiredToken = jwt.sign({ userId: regRes.body.data.user.id }, env.jwtSecret, {
