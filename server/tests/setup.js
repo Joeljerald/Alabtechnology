@@ -2,22 +2,30 @@ import mongoose from 'mongoose';
 import { MongoMemoryServer } from 'mongodb-memory-server';
 
 let mongoServer;
+let expectedDbPort = null;
+let expectedDbName = null;
 
 export const setupTestDatabase = async () => {
   process.env.NODE_ENV = 'test';
   mongoServer = await MongoMemoryServer.create();
   const uri = mongoServer.getUri();
+  const parsedUrl = new URL(uri);
 
-  if (!uri.startsWith('mongodb://127.0.0.1:')) {
-    throw new Error('Refusing to run automated tests against a non-local test database.');
-  }
+  expectedDbPort = Number(parsedUrl.port);
+  expectedDbName = parsedUrl.pathname.replace(/^\//, '') || 'test';
 
   await mongoose.connect(uri);
 };
 
 export const clearTestDatabase = async () => {
-  if (process.env.NODE_ENV !== 'test' || mongoose.connection.host !== '127.0.0.1') {
-    throw new Error('Refusing to clear a non-test database.');
+  const isExactTestDb =
+    process.env.NODE_ENV === 'test' &&
+    Boolean(mongoServer) &&
+    mongoose.connection.port === expectedDbPort &&
+    mongoose.connection.name === expectedDbName;
+
+  if (!isExactTestDb) {
+    throw new Error('Refusing to clear database: active connection is not the harness test DB.');
   }
 
   const { collections } = mongoose.connection;
@@ -31,4 +39,7 @@ export const teardownTestDatabase = async () => {
   if (mongoServer) {
     await mongoServer.stop();
   }
+  mongoServer = null;
+  expectedDbPort = null;
+  expectedDbName = null;
 };
