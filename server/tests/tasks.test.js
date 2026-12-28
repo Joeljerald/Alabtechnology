@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import app from '../src/app.js';
@@ -26,115 +27,123 @@ describe('Tasks API', () => {
     await teardownTestDatabase();
   });
 
-  it('creates, fetches, updates, and deletes a task for the authenticated user', async () => {
+  it('handles full task CRUD lifecycle including defaults and 404 on deleted or nonexistent IDs', async () => {
     const { agent } = await registerAndGetAgent('Alice', 'alice@example.com');
 
-    const createRes = await agent.post('/api/tasks').send({
-      title: 'Design API schema',
-      description: 'Define Mongoose models and Zod validators',
-      status: 'todo',
-      priority: 'high',
+    const defaultCreate = await agent.post('/api/tasks').send({
+      title: 'Default fields task',
       dueDate: '2026-12-30',
     });
+    expect(defaultCreate.status).toBe(201);
+    expect(defaultCreate.body.data.task.status).toBe('todo');
+    expect(defaultCreate.body.data.task.priority).toBe('medium');
+    expect(defaultCreate.body.data.task.description).toBe('');
 
-    expect(createRes.status).toBe(201);
-    expect(createRes.body.data.task.title).toBe('Design API schema');
-    expect(createRes.body.data.task.dueDate).toBe('2026-12-30T00:00:00.000Z');
-    const taskId = createRes.body.data.task._id;
+    const taskId = defaultCreate.body.data.task._id;
 
     const listRes = await agent.get('/api/tasks');
     expect(listRes.status).toBe(200);
     expect(listRes.body.data.tasks).toHaveLength(1);
-    expect(listRes.body.data.pagination.totalItems).toBe(1);
 
     const singleRes = await agent.get(`/api/tasks/${taskId}`);
     expect(singleRes.status).toBe(200);
-    expect(singleRes.body.data.task._id).toBe(taskId);
+    expect(singleRes.body.data.task.title).toBe('Default fields task');
 
     const updateRes = await agent.patch(`/api/tasks/${taskId}`).send({
-      status: 'completed',
-      priority: 'low',
+      title: 'Updated task title',
+      status: 'in_progress',
+      priority: 'high',
+      dueDate: '2027-01-15',
     });
     expect(updateRes.status).toBe(200);
-    expect(updateRes.body.data.task.status).toBe('completed');
-    expect(updateRes.body.data.task.priority).toBe('low');
+    expect(updateRes.body.data.task.title).toBe('Updated task title');
+    expect(updateRes.body.data.task.status).toBe('in_progress');
+    expect(updateRes.body.data.task.priority).toBe('high');
+    expect(updateRes.body.data.task.dueDate).toBe('2027-01-15T00:00:00.000Z');
 
     const deleteRes = await agent.delete(`/api/tasks/${taskId}`);
     expect(deleteRes.status).toBe(200);
 
     const afterDeleteRes = await agent.get(`/api/tasks/${taskId}`);
     expect(afterDeleteRes.status).toBe(404);
+
+    const validNonexistentId = new mongoose.Types.ObjectId().toString();
+    const nonexistentRes = await agent.get(`/api/tasks/${validNonexistentId}`);
+    expect(nonexistentRes.status).toBe(404);
+
+    const invalidIdRes = await agent.get('/api/tasks/not-a-valid-object-id');
+    expect(invalidIdRes.status).toBe(400);
   });
 
-  it('rejects invalid task title, status, priority, and due date', async () => {
+  it('enforces field validation, boundary lengths, leap years, and payload types', async () => {
     const { agent } = await registerAndGetAgent('Bob', 'bob@example.com');
 
-    const emptyTitle = await agent.post('/api/tasks').send({
-      title: '   ',
-      dueDate: '2026-12-30',
-    });
-    expect(emptyTitle.status).toBe(400);
+    expect((await agent.post('/api/tasks').send({ title: '', dueDate: '2026-12-30' })).status).toBe(400);
+    expect((await agent.post('/api/tasks').send({ title: '   ', dueDate: '2026-12-30' })).status).toBe(400);
+    expect((await agent.post('/api/tasks').send({ title: 12345, dueDate: '2026-12-30' })).status).toBe(400);
 
-    const badStatus = await agent.post('/api/tasks').send({
-      title: 'Valid title',
-      status: 'archived',
-      dueDate: '2026-12-30',
+    const title120 = 'A'.repeat(120);
+    const desc1000 = 'B'.repeat(1000);
+    const boundaryOk = await agent.post('/api/tasks').send({
+      title: title120,
+      description: desc1000,
+      dueDate: '2024-02-29',
     });
-    expect(badStatus.status).toBe(400);
+    expect(boundaryOk.status).toBe(201);
+    const createdId = boundaryOk.body.data.task._id;
 
-    const badPriority = await agent.post('/api/tasks').send({
-      title: 'Valid title',
-      priority: 'urgent',
-      dueDate: '2026-12-30',
-    });
-    expect(badPriority.status).toBe(400);
+    expect((await agent.post('/api/tasks').send({ title: 'A'.repeat(121), dueDate: '2026-12-30' })).status).toBe(400);
+    expect((await agent.post('/api/tasks').send({ title: 'Valid', description: 'B'.repeat(1001), dueDate: '2026-12-30' })).status).toBe(400);
+    expect((await agent.post('/api/tasks').send({ title: 'Valid', status: 'archived', dueDate: '2026-12-30' })).status).toBe(400);
+    expect((await agent.post('/api/tasks').send({ title: 'Valid', priority: 'urgent', dueDate: '2026-12-30' })).status).toBe(400);
+    expect((await agent.post('/api/tasks').send({ title: 'Valid' })).status).toBe(400);
+    expect((await agent.post('/api/tasks').send({ title: 'Valid', dueDate: '2026-02-30' })).status).toBe(400);
+    expect((await agent.post('/api/tasks').send({ title: 'Valid', dueDate: '2025-02-29' })).status).toBe(400);
 
-    const badDate = await agent.post('/api/tasks').send({
-      title: 'Valid title',
-      dueDate: '2026-02-30',
-    });
-    expect(badDate.status).toBe(400);
+    const emptyPatch = await agent.patch(`/api/tasks/${createdId}`).send({});
+    expect(emptyPatch.status).toBe(400);
   });
 
-  it('supports search, status filter, priority filter, combined filters, sorting, and pagination', async () => {
+  it('supports exact, partial, case-insensitive, regex-escaped search, combined filters, sorting, and pagination', async () => {
     const { agent } = await registerAndGetAgent('Clara', 'clara@example.com');
 
     const seedTasks = [
-      { title: 'Alpha design review', status: 'todo', priority: 'high', dueDate: '2026-12-29' },
-      { title: 'Beta API integration', status: 'in_progress', priority: 'medium', dueDate: '2026-12-27' },
+      { title: 'Alpha [API] (v2)? review', status: 'todo', priority: 'high', dueDate: '2026-12-29' },
+      { title: 'Beta integration', status: 'in_progress', priority: 'medium', dueDate: '2026-12-27' },
       { title: 'Design system tokens', status: 'todo', priority: 'high', dueDate: '2026-12-25' },
       { title: 'Deploy production build', status: 'completed', priority: 'low', dueDate: '2026-12-31' },
-      { title: 'Design onboarding modal', status: 'completed', priority: 'high', dueDate: '2026-12-26' },
+      { title: 'Design onboarding modal', status: 'completed', priority: 'high', dueDate: '2026-12-25' },
     ];
 
     for (const task of seedTasks) {
       await agent.post('/api/tasks').send(task);
     }
 
-    const searchRes = await agent.get('/api/tasks?search=design');
-    expect(searchRes.status).toBe(200);
-    expect(searchRes.body.data.tasks).toHaveLength(3);
+    expect((await agent.get('/api/tasks?search=Design system tokens')).body.data.tasks).toHaveLength(1);
+    expect((await agent.get('/api/tasks?search=design')).body.data.tasks).toHaveLength(2);
+    expect((await agent.get('/api/tasks?search=[API] (v2)?')).body.data.tasks).toHaveLength(1);
+    expect((await agent.get('/api/tasks?search=nonexistent_xyz')).body.data.tasks).toHaveLength(0);
 
-    const statusRes = await agent.get('/api/tasks?status=todo');
-    expect(statusRes.status).toBe(200);
-    expect(statusRes.body.data.tasks).toHaveLength(2);
+    expect((await agent.get('/api/tasks?status=todo&priority=high')).body.data.tasks).toHaveLength(2);
+    expect((await agent.get('/api/tasks?search=design&status=completed&priority=high')).body.data.tasks).toHaveLength(1);
 
-    const priorityRes = await agent.get('/api/tasks?priority=high');
-    expect(priorityRes.status).toBe(200);
-    expect(priorityRes.body.data.tasks).toHaveLength(3);
+    const asc1 = await agent.get('/api/tasks?sort=asc');
+    const asc2 = await agent.get('/api/tasks?sort=asc');
+    expect(asc1.body.data.tasks[0].dueDate).toBe('2026-12-25T00:00:00.000Z');
+    expect(asc1.body.data.tasks.map((t) => t._id)).toEqual(asc2.body.data.tasks.map((t) => t._id));
 
-    const combinedRes = await agent.get('/api/tasks?search=design&status=todo&priority=high');
-    expect(combinedRes.status).toBe(200);
-    expect(combinedRes.body.data.tasks).toHaveLength(2);
-
-    const ascRes = await agent.get('/api/tasks?sort=asc');
-    expect(ascRes.body.data.tasks[0].dueDate).toBe('2026-12-25T00:00:00.000Z');
-
-    const descRes = await agent.get('/api/tasks?sort=desc');
-    expect(descRes.body.data.tasks[0].dueDate).toBe('2026-12-31T00:00:00.000Z');
+    const desc = await agent.get('/api/tasks?sort=desc');
+    expect(desc.body.data.tasks[0].dueDate).toBe('2026-12-31T00:00:00.000Z');
 
     const page1 = await agent.get('/api/tasks?sort=asc&page=1&limit=2');
+    const page2 = await agent.get('/api/tasks?sort=asc&page=2&limit=2');
+    const page3 = await agent.get('/api/tasks?sort=asc&page=3&limit=2');
+    const pageBeyond = await agent.get('/api/tasks?sort=asc&page=4&limit=2');
+
     expect(page1.body.data.tasks).toHaveLength(2);
+    expect(page2.body.data.tasks).toHaveLength(2);
+    expect(page3.body.data.tasks).toHaveLength(1);
+    expect(pageBeyond.body.data.tasks).toHaveLength(0);
     expect(page1.body.data.pagination).toEqual({
       page: 1,
       limit: 2,
@@ -142,83 +151,93 @@ describe('Tasks API', () => {
       totalPages: 3,
     });
 
-    const page3 = await agent.get('/api/tasks?sort=asc&page=3&limit=2');
-    expect(page3.body.data.tasks).toHaveLength(1);
+    expect((await agent.get('/api/tasks?page=0')).status).toBe(400);
+    expect((await agent.get('/api/tasks?limit=0')).status).toBe(400);
+    expect((await agent.get('/api/tasks?limit=51')).status).toBe(400);
+    expect((await agent.get('/api/tasks?limit=50')).status).toBe(200);
   });
 
-  it('returns accurate aggregation summary counts and zero counts for new users', async () => {
+  it('updates aggregation summary counts accurately across create, status change, and delete', async () => {
     const { agent } = await registerAndGetAgent('Dan', 'dan@example.com');
 
-    const emptySummary = await agent.get('/api/tasks/summary');
-    expect(emptySummary.status).toBe(200);
-    expect(emptySummary.body.data).toEqual({
+    expect((await agent.get('/api/tasks/summary')).body.data).toEqual({
       total: 0,
       todo: 0,
       inProgress: 0,
       completed: 0,
     });
 
-    await agent.post('/api/tasks').send({ title: 'T1', status: 'todo', dueDate: '2026-12-28' });
-    await agent.post('/api/tasks').send({ title: 'T2', status: 'todo', dueDate: '2026-12-29' });
-    await agent.post('/api/tasks').send({ title: 'T3', status: 'in_progress', dueDate: '2026-12-30' });
-    await agent.post('/api/tasks').send({ title: 'T4', status: 'completed', dueDate: '2026-12-31' });
+    const t1 = await agent.post('/api/tasks').send({ title: 'T1', status: 'todo', dueDate: '2026-12-28' });
+    await agent.post('/api/tasks').send({ title: 'T2', status: 'in_progress', dueDate: '2026-12-29' });
 
-    const summary = await agent.get('/api/tasks/summary');
-    expect(summary.status).toBe(200);
-    expect(summary.body.data).toEqual({
-      total: 4,
-      todo: 2,
+    expect((await agent.get('/api/tasks/summary')).body.data).toEqual({
+      total: 2,
+      todo: 1,
+      inProgress: 1,
+      completed: 0,
+    });
+
+    await agent.patch(`/api/tasks/${t1.body.data.task._id}`).send({ status: 'completed' });
+    expect((await agent.get('/api/tasks/summary')).body.data).toEqual({
+      total: 2,
+      todo: 0,
       inProgress: 1,
       completed: 1,
     });
+
+    await agent.delete(`/api/tasks/${t1.body.data.task._id}`);
+    expect((await agent.get('/api/tasks/summary')).body.data).toEqual({
+      total: 1,
+      todo: 0,
+      inProgress: 1,
+      completed: 0,
+    });
   });
 
-  it('enforces strict user isolation and prevents ownership tampering', async () => {
+  it('enforces strict user isolation across CRUD, search, pagination, summary, and ownership', async () => {
     const { agent: agentA, user: userA } = await registerAndGetAgent('User A', 'usera@example.com');
     const { agent: agentB, user: userB } = await registerAndGetAgent('User B', 'userb@example.com');
 
-    const taskBRes = await agentB.post('/api/tasks').send({
-      title: 'User B private task',
+    const taskARes = await agentA.post('/api/tasks').send({
+      title: 'Shared keyword alpha',
       status: 'todo',
-      priority: 'high',
+      dueDate: '2026-12-30',
+      user: userB.id,
+    });
+    expect(taskARes.status).toBe(201);
+    expect(taskARes.body.data.task.user).toBe(userA.id);
+    const taskAId = taskARes.body.data.task._id;
+
+    const taskBRes = await agentB.post('/api/tasks').send({
+      title: 'Shared keyword beta',
+      status: 'completed',
       dueDate: '2026-12-30',
     });
     const taskBId = taskBRes.body.data.task._id;
 
-    const readAttempt = await agentA.get(`/api/tasks/${taskBId}`);
-    expect(readAttempt.status).toBe(404);
+    expect((await agentA.get('/api/tasks')).body.data.tasks.map((t) => t._id)).toEqual([taskAId]);
+    expect((await agentB.get('/api/tasks')).body.data.tasks.map((t) => t._id)).toEqual([taskBId]);
 
-    const updateAttempt = await agentA.patch(`/api/tasks/${taskBId}`).send({ title: 'Hacked' });
-    expect(updateAttempt.status).toBe(404);
+    const searchA = await agentA.get('/api/tasks?search=Shared');
+    expect(searchA.body.data.tasks).toHaveLength(1);
+    expect(searchA.body.data.pagination.totalItems).toBe(1);
 
-    const deleteAttempt = await agentA.delete(`/api/tasks/${taskBId}`);
-    expect(deleteAttempt.status).toBe(404);
+    expect((await agentA.get(`/api/tasks/${taskBId}`)).status).toBe(404);
+    expect((await agentA.patch(`/api/tasks/${taskBId}`).send({ title: 'Hacked' })).status).toBe(404);
+    expect((await agentA.delete(`/api/tasks/${taskBId}`)).status).toBe(404);
 
-    const summaryA = await agentA.get('/api/tasks/summary');
-    expect(summaryA.body.data.total).toBe(0);
-
-    const createWithFakeUser = await agentA.post('/api/tasks').send({
-      title: 'Attempt ownership spoof',
-      dueDate: '2026-12-30',
-      user: userB.id,
+    expect((await agentA.get('/api/tasks/summary')).body.data).toEqual({
+      total: 1,
+      todo: 1,
+      inProgress: 0,
+      completed: 0,
     });
-    expect(createWithFakeUser.status).toBe(201);
-    expect(createWithFakeUser.body.data.task.user).toBe(userA.id);
 
-    const taskAId = createWithFakeUser.body.data.task._id;
     const patchOwnership = await agentA.patch(`/api/tasks/${taskAId}`).send({
       title: 'Updated title',
       user: userB.id,
     });
     expect(patchOwnership.status).toBe(200);
     expect(patchOwnership.body.data.task.user).toBe(userA.id);
-  });
-
-  it('returns 400 for invalid MongoDB ObjectId', async () => {
-    const { agent } = await registerAndGetAgent('Eve', 'eve@example.com');
-
-    const res = await agent.get('/api/tasks/not-a-valid-object-id');
-    expect(res.status).toBe(400);
-    expect(res.body.success).toBe(false);
   });
 });
