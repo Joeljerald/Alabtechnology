@@ -26,6 +26,7 @@ export const TaskFilters = ({
           <input
             type="text"
             value={search}
+            maxLength={100}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder="Search tasks..."
             aria-label="Search tasks by title"
@@ -87,7 +88,7 @@ export const TaskFilters = ({
 
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#E2E8F0] pt-3">
         <p className="text-xs font-medium text-[#64748B]">
-          {totalItems === 1 ? '1 matching task' : `${totalItems} matching tasks`}
+          {totalItems == null ? '' : totalItems === 1 ? '1 matching task' : `${totalItems} matching tasks`}
         </p>
 
         {hasActiveFilters && (

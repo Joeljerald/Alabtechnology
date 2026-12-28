@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Plus } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { Navbar } from '../components/layout/Navbar.jsx';
@@ -49,24 +49,41 @@ export const DashboardPage = () => {
   const [deletingTask, setDeletingTask] = useState(null);
   const [isDeletingTask, setIsDeletingTask] = useState(false);
 
-  const fetchSummary = useCallback(async (signal) => {
-    setIsSummaryLoading(true);
-    try {
-      const data = await taskService.getSummary(signal);
-      setSummary(data);
-    } catch (error) {
-      if (error.name !== 'CanceledError' && error.code !== 'ERR_CANCELED') {
-        toast.error(getApiErrorMessage(error, 'Failed to load task summary.'), {
-          id: 'summary-error',
-        });
-      }
-    } finally {
-      setIsSummaryLoading(false);
-    }
-  }, []);
+  const [summaryError, setSummaryError] = useState('');
+  const [summaryRevision, setSummaryRevision] = useState(0);
+  const [tasksRevision, setTasksRevision] = useState(0);
 
-  const fetchTasks = useCallback(
-    async (signal) => {
+  const refreshSummary = () => setSummaryRevision((value) => value + 1);
+  const refreshTasks = () => setTasksRevision((value) => value + 1);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const { signal } = controller;
+
+    const loadSummary = async () => {
+      setIsSummaryLoading(true);
+      setSummaryError('');
+      try {
+        const data = await taskService.getSummary(signal);
+        if (!signal.aborted) setSummary(data);
+      } catch (error) {
+        if (!signal.aborted) {
+          setSummaryError(getApiErrorMessage(error, 'Could not load your task summary.'));
+        }
+      } finally {
+        if (!signal.aborted) setIsSummaryLoading(false);
+      }
+    };
+
+    loadSummary();
+    return () => controller.abort();
+  }, [summaryRevision]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const { signal } = controller;
+
+    const loadTasks = async () => {
       setIsTasksLoading(true);
       setTasksError('');
       try {
@@ -81,30 +98,26 @@ export const DashboardPage = () => {
           },
           signal
         );
+        if (signal.aborted) return;
+        // Editing a task can remove the final match on a filtered page.
+        if (page > 1 && data.tasks.length === 0) {
+          setPage(Math.max(1, data.pagination.totalPages));
+          return;
+        }
         setTasks(data.tasks);
         setPagination(data.pagination);
       } catch (error) {
-        if (error.name !== 'CanceledError' && error.code !== 'ERR_CANCELED') {
+        if (!signal.aborted) {
           setTasksError(getApiErrorMessage(error, 'Could not load your tasks.'));
         }
       } finally {
-        setIsTasksLoading(false);
+        if (!signal.aborted) setIsTasksLoading(false);
       }
-    },
-    [debouncedSearch, statusFilter, priorityFilter, sortOrder, page]
-  );
+    };
 
-  useEffect(() => {
-    const controller = new AbortController();
-    fetchSummary(controller.signal);
+    loadTasks();
     return () => controller.abort();
-  }, [fetchSummary]);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    fetchTasks(controller.signal);
-    return () => controller.abort();
-  }, [fetchTasks]);
+  }, [debouncedSearch, statusFilter, priorityFilter, sortOrder, page, tasksRevision]);
 
   const handleSearchChange = (value) => {
     setSearchInput(value);
@@ -156,7 +169,8 @@ export const DashboardPage = () => {
       }
       setIsFormOpen(false);
       setEditingTask(null);
-      await Promise.all([fetchTasks(), fetchSummary()]);
+      refreshTasks();
+      refreshSummary();
     } catch (error) {
       toast.error(
         getApiErrorMessage(
@@ -178,13 +192,12 @@ export const DashboardPage = () => {
       toast.success('Task deleted');
       setDeletingTask(null);
 
-      const isLastItemOnPage = tasks.length === 1 && page > 1;
-      if (isLastItemOnPage) {
+      if (tasks.length === 1 && page > 1) {
         setPage((prev) => prev - 1);
-        await fetchSummary();
       } else {
-        await Promise.all([fetchTasks(), fetchSummary()]);
+        refreshTasks();
       }
+      refreshSummary();
     } catch (error) {
       toast.error(getApiErrorMessage(error, 'Failed to delete task.'));
     } finally {
@@ -226,19 +239,32 @@ export const DashboardPage = () => {
           </button>
         </div>
 
-        <SummaryCards
-          summary={summary}
-          activeStatus={statusFilter}
-          onSelectStatus={handleStatusChange}
-          isLoading={isSummaryLoading}
-        />
+        {summaryError ? (
+          <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
+            <span>Task summary unavailable. {summaryError}</span>
+            <button
+              type="button"
+              className="rounded-lg border border-amber-300 bg-white px-4 py-2 font-medium"
+              onClick={refreshSummary}
+            >
+              Retry summary
+            </button>
+          </div>
+        ) : (
+          <SummaryCards
+            summary={summary}
+            activeStatus={statusFilter}
+            onSelectStatus={handleStatusChange}
+            isLoading={isSummaryLoading}
+          />
+        )}
 
         <TaskFilters
           search={searchInput}
           status={statusFilter}
           priority={priorityFilter}
           sort={sortOrder}
-          totalItems={pagination.totalItems}
+          totalItems={isTasksLoading || tasksError ? null : pagination.totalItems}
           onSearchChange={handleSearchChange}
           onStatusChange={handleStatusChange}
           onPriorityChange={handlePriorityChange}
@@ -251,10 +277,7 @@ export const DashboardPage = () => {
           isLoading={isTasksLoading}
           error={tasksError}
           hasActiveFilters={hasActiveFilters}
-          onRetry={() => {
-            fetchTasks();
-            fetchSummary();
-          }}
+          onRetry={refreshTasks}
           onClearFilters={handleClearFilters}
           onCreateTask={handleOpenCreateModal}
           onViewTask={(task) => setViewingTask(task)}
