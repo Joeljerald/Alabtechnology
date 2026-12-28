@@ -52,3 +52,23 @@ export const formatDisplayDate = (value) => {
     timeZone: 'UTC',
   }).format(utcDate);
 };
+
+export const getRelativeDueLabel = (value, status) => {
+  if (status === 'completed') return null;
+  const ymd = extractCalendarDate(value);
+  if (!ymd) return null;
+
+  const todayYmd = getTodayCalendarDate();
+  const [y1, m1, d1] = ymd.split('-').map(Number);
+  const [y2, m2, d2] = todayYmd.split('-').map(Number);
+
+  const dueUtc = Date.UTC(y1, m1 - 1, d1);
+  const todayUtc = Date.UTC(y2, m2 - 1, d2);
+  const diffDays = Math.round((dueUtc - todayUtc) / 86400000);
+
+  if (diffDays === 0) return { text: 'Due today', tone: 'today' };
+  if (diffDays === 1) return { text: 'Tomorrow', tone: 'soon' };
+  if (diffDays < 0) return { text: `${Math.abs(diffDays)}d overdue`, tone: 'overdue' };
+  if (diffDays <= 7) return { text: `In ${diffDays}d`, tone: 'soon' };
+  return null;
+};

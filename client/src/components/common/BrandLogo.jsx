@@ -1,11 +1,12 @@
-export const BrandLogo = ({ size = 'md' }) => {
+export const BrandLogo = ({ size = 'md', variant = 'dark' }) => {
   const iconSize = size === 'lg' ? 'h-9 w-9' : 'h-8 w-8';
   const textSize = size === 'lg' ? 'text-xl' : 'text-lg';
+  const textColor = variant === 'light' ? 'text-white' : 'text-[#0F172A]';
 
   return (
     <div className="inline-flex items-center gap-2.5 select-none">
       <div
-        className={`${iconSize} flex items-center justify-center rounded-lg bg-[#4F46E5] text-white shadow-sm`}
+        className={`${iconSize} flex items-center justify-center rounded-xl bg-gradient-to-br from-[#4F46E5] to-[#4338CA] text-white shadow-sm ring-1 ring-indigo-500/20`}
         aria-hidden="true"
       >
         <svg
@@ -21,7 +22,7 @@ export const BrandLogo = ({ size = 'md' }) => {
           <path d="M8.5 12.2l2.3 2.3 4.8-4.8" />
         </svg>
       </div>
-      <span className={`${textSize} font-semibold tracking-tight text-[#0F172A]`}>
+      <span className={`${textSize} font-semibold tracking-tight ${textColor}`}>
         Taskora
       </span>
     </div>
