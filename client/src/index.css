@@ -196,7 +196,7 @@
 .access-form input { height: 50px; }
 .access-form button[type=submit] { height: 49px; }
 @media (max-height: 750px) {
-  .access-form { padding: 4px 0; }
+  .access-form { padding: 14px 0; }
   .access-form input { height: 42px; }
   .vista-copy { margin-top: 36px; }
   .vista-copy h2 { font-size: 48px; }
@@ -245,7 +245,27 @@
   }
 }
 @media (min-width: 851px) {
-  .vista { min-height: 580px; }
+  #root:has(.access) {
+    min-height: 100svh;
+    display: grid;
+    place-items: center;
+    padding: clamp(16px, 4vh, 56px) 3vw;
+    background: radial-gradient(ellipse at top left, #dedfff, transparent 60%),
+                radial-gradient(ellipse at bottom right, #fce7ed, transparent 55%), #f6f7ff;
+  }
+  .access {
+    width: min(100%, 1240px);
+    min-height: clamp(600px, 86svh, 760px);
+    padding: 10px;
+    border-radius: 32px;
+    box-shadow: 0 22px 65px #29277718, 0 2px 8px #2927770a;
+  }
+  .vista { border-radius: 24px; padding: clamp(32px, 5vh, 52px); }
+  .vista-copy { margin-top: clamp(32px, 6vh, 60px); }
+  .vista-copy h2 { font-size: clamp(40px, min(4.5vw, 6.6vh), 60px); }
+  .vista-copy p { margin-top: 16px; font-size: 17px; }
+  .access-form { width: min(448px, 83%); }
+  .access-form h1 { font-size: clamp(32px, 2.6vw, 38px); }
   .vista-copy p { max-width: min(30ch, 75%); }
   .vista::after {
     content: '';
@@ -255,12 +275,7 @@
     background: radial-gradient(ellipse 75% 53% at 15% 24%, #24217b99, transparent);
   }
 }
-@media (min-aspect-ratio: 17/9) and (min-width: 851px) {
-  .access { grid-template-columns: min(49%, 89vh) 1fr; }
-  .vista-copy h2 { font-size: clamp(40px, 6.8vh, 64px); }
-  .vista-copy p { font-size: 16px; }
-}
-@media (min-width: 851px) and (max-height: 680px) {
+@media (min-width: 1100px) and (max-height: 800px) {
   .vista-copy p { display: none; }
 }
 
@@ -282,13 +297,6 @@
 .access-form button[type="submit"] { margin-top: 22px; }
 .access-form [aria-label="Password requirements"] li { padding-block: 4px; }
 .access-form [aria-label="Password requirements"] { row-gap: 5px; }
-@media (min-width: 851px) {
-  .access { background: radial-gradient(ellipse at top right,#f3f4ff,white 47%); }
-  .access-form { transform: translateX(clamp(-45px,-2vw,-12px)); }
-}
-@media (min-width: 851px) and (max-width: 1100px) {
-  .access-form { transform: none; }
-}
 @media (max-height: 740px) {
   .access-form button[type="submit"] { margin-top: 15px; }
 }
