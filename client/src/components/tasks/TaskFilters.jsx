@@ -17,28 +17,39 @@ export const TaskFilters = ({
 
   return (
     <div className="rounded-xl border border-[#E2E8F0] bg-white p-4 shadow-sm">
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <div className="relative w-full lg:max-w-xs">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+        <div className="relative flex-1">
           <Search
             className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]"
             aria-hidden="true"
           />
           <input
-            type="search"
+            type="text"
             value={search}
             onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="Search tasks by title..."
+            placeholder="Search tasks..."
             aria-label="Search tasks by title"
-            className="block w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] py-2 pl-9 pr-3 text-sm text-[#0F172A] placeholder:text-[#94A3B8] transition-colors focus:border-[#4F46E5] focus:bg-white"
+            className="block h-10 w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] pl-9 pr-9 text-sm text-[#0F172A] placeholder:text-[#94A3B8] transition-colors focus:border-[#4F46E5] focus:bg-white"
           />
+          {search && (
+            <button
+              type="button"
+              onClick={() => onSearchChange('')}
+              aria-label="Clear search"
+              title="Clear search"
+              className="absolute inset-y-0 right-0 flex items-center pr-2.5 text-[#64748B] hover:text-[#0F172A]"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          )}
         </div>
 
-        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3 lg:flex lg:items-center">
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3 lg:flex lg:shrink-0 lg:items-center">
           <select
             value={status}
             onChange={(e) => onStatusChange(e.target.value)}
             aria-label="Filter by status"
-            className="rounded-lg border border-[#E2E8F0] bg-white px-3 py-2 text-sm text-[#0F172A] transition-colors focus:border-[#4F46E5]"
+            className="h-10 rounded-lg border border-[#E2E8F0] bg-white px-3 text-sm text-[#0F172A] transition-colors focus:border-[#4F46E5]"
           >
             <option value="">All Statuses</option>
             {TASK_STATUS_OPTIONS.map((option) => (
@@ -52,7 +63,7 @@ export const TaskFilters = ({
             value={priority}
             onChange={(e) => onPriorityChange(e.target.value)}
             aria-label="Filter by priority"
-            className="rounded-lg border border-[#E2E8F0] bg-white px-3 py-2 text-sm text-[#0F172A] transition-colors focus:border-[#4F46E5]"
+            className="h-10 rounded-lg border border-[#E2E8F0] bg-white px-3 text-sm text-[#0F172A] transition-colors focus:border-[#4F46E5]"
           >
             <option value="">All Priorities</option>
             {TASK_PRIORITY_OPTIONS.map((option) => (
@@ -66,7 +77,7 @@ export const TaskFilters = ({
             value={sort}
             onChange={(e) => onSortChange(e.target.value)}
             aria-label="Sort by due date"
-            className="rounded-lg border border-[#E2E8F0] bg-white px-3 py-2 text-sm text-[#0F172A] transition-colors focus:border-[#4F46E5]"
+            className="h-10 rounded-lg border border-[#E2E8F0] bg-white px-3 text-sm text-[#0F172A] transition-colors focus:border-[#4F46E5]"
           >
             <option value="asc">Due Date: Earliest</option>
             <option value="desc">Due Date: Latest</option>
@@ -83,7 +94,7 @@ export const TaskFilters = ({
           <button
             type="button"
             onClick={onClearFilters}
-            className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-[#4F46E5] transition-colors hover:bg-indigo-50"
+            className="inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium text-[#4F46E5] transition-colors hover:bg-[#EEF2FF]"
           >
             <X className="h-3.5 w-3.5" />
             Clear filters

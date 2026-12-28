@@ -190,6 +190,11 @@ export const DashboardPage = () => {
     }
   };
 
+  const handlePageChange = (nextPage) => {
+    setPage(nextPage);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const hasActiveFilters = Boolean(
     debouncedSearch.trim() || statusFilter || priorityFilter || sortOrder !== 'asc'
   );
@@ -205,14 +210,14 @@ export const DashboardPage = () => {
               My Tasks
             </h1>
             <p className="mt-1 text-sm text-[#64748B]">
-              Organize priorities, track progress, and stay on top of deadlines.
+              Manage your tasks and keep track of your progress.
             </p>
           </div>
 
           <button
             type="button"
             onClick={handleOpenCreateModal}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#4F46E5] px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-[#4338CA] sm:w-auto"
+            className="inline-flex min-h-[40px] w-full items-center justify-center gap-2 rounded-lg bg-[#4F46E5] px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-[#4338CA] sm:w-auto"
           >
             <Plus className="h-4 w-4" />
             New Task
@@ -258,9 +263,10 @@ export const DashboardPage = () => {
         {!isTasksLoading && !tasksError && tasks.length > 0 && (
           <Pagination
             page={pagination.page}
+            limit={pagination.limit}
             totalPages={pagination.totalPages}
             totalItems={pagination.totalItems}
-            onPageChange={setPage}
+            onPageChange={handlePageChange}
           />
         )}
       </main>
@@ -282,6 +288,7 @@ export const DashboardPage = () => {
         task={viewingTask}
         onClose={() => setViewingTask(null)}
         onEdit={handleOpenEditModal}
+        onDelete={(task) => setDeletingTask(task)}
       />
 
       <DeleteConfirmModal
