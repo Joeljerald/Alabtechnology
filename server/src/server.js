@@ -10,7 +10,10 @@ const startServer = async () => {
 
     if (useInMemoryDb) {
       const { MongoMemoryServer } = await import('mongodb-memory-server');
-      const mongod = await MongoMemoryServer.create();
+      const mongod = await MongoMemoryServer.create({
+        // The local client only needs TCP, including in sandboxes without Unix sockets.
+        instance: { args: process.platform === 'linux' ? ['--nounixsocket'] : [] },
+      });
       mongoUri = mongod.getUri();
       console.log('Started temporary in-memory MongoDB for local development');
     }

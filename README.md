@@ -76,7 +76,7 @@
 
 ### Prerequisites
 
-- **Node.js**: v20+ (tested on v22.13.1)
+- **Node.js**: v22.13.1 or newer LTS (recommended)
 - **npm**: v10+
 - **MongoDB**: Optional if using the in-memory demo mode (`npm run dev:memory`); required for persistent storage (`npm run dev`).
 
@@ -117,7 +117,7 @@ cp client/.env.example client/.env
 node -e "console.log(require('crypto').randomBytes(64).toString('hex'))"
 ```
 
-Assign the generated string to `JWT_SECRET` in `server/.env`.
+Assign the generated string to `JWT_SECRET` in `server/.env`. Both startup modes require it. Tests generate an independent temporary secret.
 
 ### 5. Start the application
 
@@ -159,7 +159,7 @@ Register a new sample account directly from the UI to begin creating and managin
 | `PORT` | No | `5000` | Express server port |
 | `NODE_ENV` | No | `development` | Runtime mode (`development`, `production`, `test`) |
 | `MONGO_URI` | Yes (for `dev`) | `mongodb://127.0.0.1:27017/taskora` | MongoDB connection string |
-| `JWT_SECRET` | Yes (in prod) | *(generated locally)* | Secret key used to sign and verify JWT cookies |
+| `JWT_SECRET` | Yes (development and production) | *(generated locally)* | Secret key used to sign and verify JWT cookies |
 | `JWT_EXPIRES_IN` | No | `1d` | JWT token lifetime |
 | `CLIENT_URL` | No | `http://localhost:5173` | Allowed frontend origin for CORS and `Origin` checks |
 
@@ -392,6 +392,8 @@ Uses `$match` on the authenticated user's `ObjectId`, followed by `$group` by `$
 
 ## Automated Testing
 
+The first test run may download a MongoDB binary. Allow time for the download.
+
 Backend integration tests run against an isolated `mongodb-memory-server` instance with strict guards ensuring `clearTestDatabase()` only runs when `NODE_ENV === 'test'` and the connection matches the temporary test database port and name.
 
 | Test Area | File | Tests | Coverage Highlights |
@@ -405,6 +407,13 @@ npm test       # Run backend integration tests (Vitest + Supertest)
 npm run lint   # Run frontend ESLint
 npm run build  # Build frontend production bundle (client/dist)
 ```
+
+**Separate browser checks** (not part of `npm test`)
+
+- Simulate a failed summary request. The task list should remain usable and **Retry summary** should restore the counts.
+- Simulate a failed list request. **Retry** should restore the rows without clearing the filters.
+- Delay a search response and type another query. The loading indicator should remain until the latest query finishes, and only its results should appear.
+- Simulate an expired session during a task request. The app should return to sign-in.
 
 ---
 
@@ -432,7 +441,6 @@ npm run build  # Build frontend production bundle (client/dist)
 - **In-Memory Dev Data**: `npm run dev:memory` stores data temporarily in memory and requires an initial MongoDB binary download if not cached.
 - **Query Scalability**: Offset pagination (`skip`/`limit`) and `$regex` title searches work well for personal task lists but would require cursor pagination and text/Atlas indexes at large scale.
 - **Cross-Origin Cookies**: `SameSite=Lax` is suited to same-origin hosting (or reverse-proxy `/api` routing); separate frontend/backend production domains require `SameSite=None` with `Secure`.
-- **Browser Error Simulation**: Automated tests cover `401` and validation errors, while browser-level `500` network-interception simulation was unavailable in the headless inspection environment.
 - **Out-of-Scope Auth Features**: Email verification, password reset, and refresh-token rotation are intentionally omitted.
 
 ---

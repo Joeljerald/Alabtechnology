@@ -7,7 +7,10 @@ let expectedDbName = null;
 
 export const setupTestDatabase = async () => {
   process.env.NODE_ENV = 'test';
-  mongoServer = await MongoMemoryServer.create();
+  mongoServer = await MongoMemoryServer.create({
+    // The local client only needs TCP, including in sandboxes without Unix sockets.
+    instance: { args: process.platform === 'linux' ? ['--nounixsocket'] : [] },
+  });
   const uri = mongoServer.getUri();
   const parsedUrl = new URL(uri);
 
