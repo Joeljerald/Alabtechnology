@@ -117,11 +117,10 @@ export const TaskFormModal = ({ isOpen, task, onClose, onSubmit, isSubmitting })
           <div>
             <h2
               id="task-modal-title"
-              className="font-display text-[17px] font-bold tracking-[-0.015em] text-[#101828]"
+              className="font-display text-xl font-bold tracking-[-0.015em] text-[#101828]"
             >
               {isEditing ? 'Edit Task' : 'Create New Task'}
             </h2>
-
           </div>
         </div>
         <IconButton
@@ -169,7 +168,7 @@ export const TaskFormModal = ({ isOpen, task, onClose, onSubmit, isSubmitting })
             maxLength={1000}
             value={formData.description}
             onChange={handleChange}
-            placeholder="Add context, acceptance criteria, or notes..."
+            placeholder="Add notes or details…"
             aria-invalid={Boolean(errors.description)}
             aria-describedby={errors.description ? 'task-description-error' : undefined}
             className={`block w-full resize-y rounded-[11px] border bg-white px-3.5 py-2.5 text-base text-[#101828] placeholder:text-[#98A2B3] transition-all duration-150 sm:text-[15px] ${
@@ -185,7 +184,7 @@ export const TaskFormModal = ({ isOpen, task, onClose, onSubmit, isSubmitting })
           <div
             role="radiogroup"
             aria-label="Task status"
-            className="flex flex-wrap gap-2 sm:grid sm:grid-cols-3"
+            className="task-status-options"
           >
             {TASK_STATUS_OPTIONS.map((option) => {
               const selected = formData.status === option.value;
@@ -197,7 +196,7 @@ export const TaskFormModal = ({ isOpen, task, onClose, onSubmit, isSubmitting })
                   role="radio"
                   aria-checked={selected}
                   onClick={() => setFormData((prev) => ({ ...prev, status: option.value }))}
-                  className={`flex h-10 flex-1 items-center justify-center gap-1.5 rounded-[11px] border px-3 text-xs font-semibold whitespace-nowrap transition-all duration-150 ${
+                  className={`flex h-11 items-center justify-center gap-1.5 rounded-[11px] border px-1 text-xs font-semibold whitespace-nowrap transition-all duration-150 ${
                     selected
                       ? meta.activeOptionClass
                       : 'border-[#E4E7EC] bg-white text-[#475467] hover:bg-[#F7F8FC]'
@@ -211,7 +210,7 @@ export const TaskFormModal = ({ isOpen, task, onClose, onSubmit, isSubmitting })
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-[1.25fr_1fr]">
           <div>
             <span className="mb-1.5 block text-[14px] font-medium text-[#101828]">Priority</span>
             <div
@@ -237,7 +236,7 @@ export const TaskFormModal = ({ isOpen, task, onClose, onSubmit, isSubmitting })
                         : 'border-[#E4E7EC] bg-white text-[#475467] hover:bg-[#F7F8FC]'
                     }`}
                   >
-                    <span className={`h-2 w-2 rounded-full ${meta.dotClass}`} />
+                    <span className={`h-2 w-2 shrink-0 rounded-full ${meta.dotClass}`} />
                     {option.label}
                   </button>
                 );

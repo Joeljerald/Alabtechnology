@@ -42,7 +42,7 @@ export const TaskDetailModal = ({ task, onClose, onEdit, onDelete }) => {
 
       <div className="space-y-4 p-5 sm:p-6">
         <div>
-          <h3 className="text-[11px] font-semibold uppercase tracking-[0.07em] text-[#667085]">
+          <h3 className="text-xs font-semibold uppercase tracking-[0.07em] text-[#667085]">
             Description
           </h3>
           <div className="mt-2 max-h-56 overflow-y-auto rounded-[12px] border border-[#E4E7EC] bg-[#F7F8FC]/70 p-3.5">
@@ -67,7 +67,7 @@ export const TaskDetailModal = ({ task, onClose, onEdit, onDelete }) => {
             </span>
             {dueChip && (
               <span
-                className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                   dueChip.tone === 'overdue'
                     ? 'bg-rose-50 text-rose-700 ring-1 ring-rose-200'
                     : dueChip.tone === 'today'

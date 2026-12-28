@@ -35,7 +35,7 @@ export const RegisterPage = () => {
   }, [isSubmitting]);
 
   const passwordRules = [
-    { label: '8+ chars', met: formData.password.length >= 8 },
+    { label: '8+ characters', met: formData.password.length >= 8 },
     { label: '1 letter', met: /[A-Za-z]/.test(formData.password) },
     { label: '1 number', met: /\d/.test(formData.password) },
   ];
@@ -116,7 +116,7 @@ export const RegisterPage = () => {
             Create your account
           </h1>
           <p className="mt-1 text-[14px] text-[#475467]">
-            Create an account to start planning.
+            Your tasks and deadlines in one place.
           </p>
         </div>
 
@@ -193,10 +193,10 @@ export const RegisterPage = () => {
               {passwordRules.map((rule) => (
                 <li
                   key={rule.label}
-                  className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-medium transition-colors ${
+                  className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium transition-colors ${
                     rule.met
                       ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
-                      : 'border-[#E4E7EC] bg-[#F7F8FC] text-[#667085]'
+                      : 'border-[#E4E7EC] bg-slate-50 text-slate-600'
                   }`}
                 >
                   <Check

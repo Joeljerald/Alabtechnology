@@ -1,24 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
   <defs>
-    <linearGradient id="tv-fav-grad" x1="2" y1="2" x2="30" y2="30" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#4F46E5" />
-      <stop offset="100%" stop-color="#7C3AED" />
+    <linearGradient id="ink" x1="0" y1="0" x2=".75" y2="1">
+      <stop stop-color="#806aff"/><stop offset="1" stop-color="#4231d2"/>
     </linearGradient>
   </defs>
-  <rect width="32" height="32" rx="9" fill="url(#tv-fav-grad)" />
-  <path
-    d="M8.5 20.5C10.5 20.5 11.8 18.8 13.8 18.8C15.8 18.8 17.5 16.5 23.5 10.5"
-    stroke="#C7D2FE"
-    stroke-width="2"
-    stroke-linecap="round"
-    stroke-opacity="0.55"
-  />
-  <path
-    d="M9.5 16.2L13.8 20.4L22.5 11.2"
-    stroke="#FFFFFF"
-    stroke-width="2.6"
-    stroke-linecap="round"
-    stroke-linejoin="round"
-  />
-  <circle cx="22.5" cy="11.2" r="2" fill="#FFFFFF" />
+  <rect width="48" height="48" rx="14" fill="url(#ink)"/>
+  <path fill="#c3c4ff" d="M6 21 40 8 19 28Z"/>
+  <path fill="#9c93ff" d="M19 28 40 8 20 38Z"/>
+  <path fill="#dbdbff" d="m20 38 3-10 6 4Z"/>
+  <path fill="#fff" d="M40 8 33 39 22 28Z"/>
 </svg>

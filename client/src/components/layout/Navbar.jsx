@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ChevronDown, LogOut } from 'lucide-react';
+import { CalendarDays, ChevronDown, LogOut } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth.js';
@@ -51,11 +51,12 @@ export const Navbar = () => {
   const initials = getUserInitials(user?.name);
 
   return (
-    <header className="sticky top-0 z-30 border-b border-[#E4E7EC] bg-white/95 backdrop-blur-md">
+    <header className="sticky top-0 z-30 border-b border-[#E4E7EC] bg-white/95 shadow-[0_2px_14px_#22225405] backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between px-4 sm:px-6 lg:px-8">
         <div className="flex items-center gap-5">
           <BrandLogo />
-          <span className="hidden border-l border-slate-200 pl-5 text-sm text-slate-600 md:block">
+          <span className="hidden items-center gap-2 border-l border-slate-200 pl-5 text-sm font-medium text-slate-600 md:flex">
+            <CalendarDays size={16} className="text-indigo-500" aria-hidden="true" />
             {new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'long', day: 'numeric' }).format(new Date())}
           </span>
         </div>
@@ -67,9 +68,9 @@ export const Navbar = () => {
             aria-expanded={menuOpen}
             aria-haspopup="menu"
             aria-label="Account menu"
-            className="flex items-center gap-2.5 rounded-xl border border-transparent px-2 py-1.5 text-sm font-medium text-[#101828] transition-all duration-150 hover:border-[#E4E7EC] hover:bg-[#F7F8FC]"
+            className="flex items-center gap-2.5 rounded-full border border-slate-200/80 bg-white pl-1.5 pr-3 py-1.5 text-sm font-medium text-[#101828] transition-all duration-150 hover:border-[#E4E7EC] hover:bg-[#F7F8FC]"
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-[#EEF2FF] to-[#E0E7FF] text-xs font-bold text-[#4338CA] ring-1 ring-indigo-200/80">
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-indigo-100 text-xs font-bold text-indigo-800">
               {initials}
             </span>
             <span className="hidden max-w-[160px] truncate font-medium text-[#101828] sm:inline">

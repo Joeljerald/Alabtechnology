@@ -188,12 +188,12 @@
   mask-size: 100% auto;
 }
 .vista-copy { margin-top: clamp(38px,9vh,120px); max-width: 80%; }
-.vista-copy h2 { font-size: clamp(46px,4.65vw,86px); line-height: 1.05; letter-spacing: -.055em; font-weight: 800; }
+.vista-copy h2 { font-size: clamp(46px,4.65vw,86px); line-height: 1.05; letter-spacing: -.035em; font-weight: 800; }
 .vista-copy p { max-width: 30ch; margin-top: 20px; font-size: clamp(16px,1.2vw,21px); line-height: 1.6; color: #f0efff; }
-.access-form { align-self: center; width: min(420px,85%); margin: auto; padding: 20px 0; }
-.access-form h1 { font-size: clamp(28px,2.4vw,38px); line-height: 1.25; letter-spacing: -.045em; }
+.access-form { align-self: center; width: min(440px,85%); margin: auto; padding: 20px 0; }
+.access-form h1 { font-size: clamp(28px,2.4vw,38px); line-height: 1.25; letter-spacing: -.025em; }
 .access-form h1 + p { font-size: 15px; margin-top: 9px; }
-.access-form input { height: 48px; border-color: #d7dbe7; }
+.access-form input { height: 50px; }
 .access-form button[type=submit] { height: 49px; }
 @media (max-height: 750px) {
   .access-form { padding: 4px 0; }
@@ -223,10 +223,10 @@
   box-shadow: 0 6px 26px #242a610a;
 }
 .task-surface th { background: #f6f7fc; font-size: 13px; }
-.task-surface td { padding-block: 14px; }
+.task-surface td { padding-block: 15px; }
 .task-surface article { box-shadow: 0 4px 12px #27367208; }
 .first-task {
-  margin: 0 16px 16px;
+  margin: 0;
   padding: clamp(28px,4vw,64px);
   border-radius: 15px;
   color: white;
@@ -234,11 +234,11 @@
     url(/horizon.svg) right 72% / 60% auto no-repeat, #3836ae;
 }
 .first-task p { max-width: 36ch; line-height: 1.65; }
-.tv-modal-enter > :first-child { background: linear-gradient(105deg,#f1f1ff,white); }
-.tv-modal-enter h2 { font-size: 20px; letter-spacing: -.03em; }
+.tv-modal-enter > :first-child:not(.delete-prompt) { background: linear-gradient(105deg,#f1f1ff,white); }
+.tv-modal-enter h2 { font-size: 20px; letter-spacing: -.02em; }
 @media(max-width: 760px) {
   .first-task {
-    margin: 0 12px 12px;
+    margin: 0;
     padding: 24px 20px 145px;
     background: linear-gradient(#302e99,#3836ae 46%, transparent 73%),
       url(/horizon.svg) center 90% / cover no-repeat;
@@ -262,4 +262,86 @@
 }
 @media (min-width: 851px) and (max-height: 680px) {
   .vista-copy p { display: none; }
+}
+
+/* Shared controls */
+.access-form input:not([aria-invalid="true"]) {
+  background-color: #f9fafe;
+  border-color: #d6dbea;
+}
+.access-form input:not([aria-invalid="true"]):hover { border-color: #a4adc7; }
+.access-form label, .tv-modal-enter label { font-weight: 600; }
+.access-form input::placeholder, .tv-modal-enter :is(textarea,input)::placeholder { color: #717b91; }
+:is(.access-form,.tv-modal-enter,.task-surface) :is(input,textarea,select):focus {
+  outline: 2px solid transparent;
+  background-color: white;
+  border-color: var(--tv-primary);
+  box-shadow: 0 0 0 3px #5146e51f;
+}
+.access-form input[aria-invalid="true"]:focus { border-color: #dc2626; box-shadow: 0 0 0 3px #dc262619; }
+.access-form button[type="submit"] { margin-top: 22px; }
+.access-form [aria-label="Password requirements"] li { padding-block: 4px; }
+.access-form [aria-label="Password requirements"] { row-gap: 5px; }
+@media (min-width: 851px) {
+  .access { background: radial-gradient(ellipse at top right,#f3f4ff,white 47%); }
+  .access-form { transform: translateX(clamp(-45px,-2vw,-12px)); }
+}
+@media (min-width: 851px) and (max-width: 1100px) {
+  .access-form { transform: none; }
+}
+@media (max-height: 740px) {
+  .access-form button[type="submit"] { margin-top: 15px; }
+}
+@media (max-width: 850px) and (min-height: 736px) {
+  .login .vista { min-height: min(34svh,305px); }
+  .login .vista::before {
+    background-size: cover;
+    background-position: center 90%;
+    mask-image: linear-gradient(150deg, transparent 8%,black 52%);
+  }
+  .login .access-form { padding-top: clamp(32px,6svh,76px); }
+  .access:not(.login) .access-form { padding: 24px 0; }
+}
+@media (max-width: 374px) {
+  .access-form [aria-label="Password requirements"] li { padding-inline: 5px; }
+}
+
+/* Workspace */
+.first-workspace .first-task {
+  border-radius: 20px;
+  box-shadow: 0 12px 28px -16px #312e81a8;
+}
+.first-workspace .first-task h3 { font-size: clamp(23px,2vw,31px); }
+.task-toggle { position: relative; }
+.task-toggle::before { content: ''; position: absolute; inset: -9px; }
+.task-surface tbody td:last-child button { border-radius: 8px; }
+.task-surface tbody tr:hover td:last-child button { background: white; box-shadow: 0 1px 3px #33346118; }
+.task-actions {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  margin-top: 16px;
+  border-top: 1px solid #eef0f6;
+  padding-top: 8px;
+}
+.task-actions button { min-height: 42px; border: 0; justify-content: center; padding-inline: 0; }
+.task-actions button:hover { background: #f4f5fe; }
+.task-actions button:last-child:hover { background: #fff1f2; }
+.task-status-options { display: grid; grid-template-columns: 1fr 1.35fr 1.35fr; gap: 7px; }
+.tv-modal-enter input[type="date"] { color-scheme: light; min-width: 0; font-variant-numeric: tabular-nums; }
+.tv-modal-enter [role="radio"][aria-checked="true"] { box-shadow: 0 2px 5px #29327a0d; }
+.tv-modal-enter [role="radio"]:active { transform: scale(.98); }
+@media (max-width: 355px) {
+  .task-status-options { grid-template-columns: 1fr; gap: 5px; }
+  .task-actions button svg { display: none; }
+}
+@media (max-width: 639px) {
+  .task-surface article { padding-bottom: 8px; }
+  .task-surface select { height: 44px; }
+  .tv-modal-enter { max-height: 94dvh; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .task-surface tbody tr { transition: background-color .16s; }
+  .access-form a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .first-task button { transition: transform .18s, background-color .18s; }
+  .first-task button:hover { transform: translateY(-2px); }
 }

@@ -1,7 +1,7 @@
 import { BrandLogo } from '../common/BrandLogo.jsx';
 
-export const AuthLayout = ({ children }) => (
-  <main className="access">
+export const AuthLayout = ({ children, login = false }) => (
+  <main className={login ? "access login" : "access"}>
     <aside className="vista">
       <BrandLogo size="lg" variant="light" />
       <div className="vista-copy">

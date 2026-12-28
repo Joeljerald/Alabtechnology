@@ -79,7 +79,7 @@ export const LoginPage = () => {
   };
 
   return (
-    <AuthLayout>
+    <AuthLayout login>
       <div className="tv-hero-reveal">
         <div className="mb-6">
           <h1 className="font-display text-[26px] font-bold tracking-[-0.025em] text-[#101828] sm:text-[30px]">

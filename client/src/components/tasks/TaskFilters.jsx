@@ -1,11 +1,28 @@
 import { useState } from 'react';
-import { LayoutGrid, List, Search, SlidersHorizontal, X } from 'lucide-react';
+import { ArrowUpDown, ChevronDown, CircleDashed, Flag, LayoutGrid, List, Search, SlidersHorizontal, X } from 'lucide-react';
 import {
   PRIORITY_META,
   STATUS_META,
   TASK_PRIORITY_OPTIONS,
   TASK_STATUS_OPTIONS,
 } from '../../utils/taskConstants.js';
+
+const FilterControl = ({ icon, active, children, ...props }) => (
+  <div className="relative">
+    <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" aria-hidden="true">
+      {icon}
+    </span>
+    <select
+      {...props}
+      className={`h-10 w-full appearance-none rounded-[10px] border pl-9 pr-8 text-base font-medium transition-colors hover:border-indigo-300 focus:border-indigo-500 sm:text-[13px] ${
+        active ? 'border-indigo-300 bg-indigo-50 text-indigo-800' : 'border-slate-200 bg-white text-slate-800'
+      }`}
+    >
+      {children}
+    </select>
+    <ChevronDown size={14} className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500" aria-hidden="true" />
+  </div>
+);
 
 export const TaskFilters = ({
   search,
@@ -63,10 +80,10 @@ export const TaskFilters = ({
       aria-label="Search, filter, and view controls"
       className="p-3.5 sm:p-4"
     >
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         {/* Search bar + Mobile filter sheet toggle */}
-        <div className="flex flex-1 items-center gap-2">
-          <div className="relative flex-1">
+        <div className="flex min-w-0 flex-1 items-center gap-2 lg:max-w-[395px]">
+          <div className="relative min-w-0 flex-1">
             <Search
               className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#667085]"
               aria-hidden="true"
@@ -79,7 +96,7 @@ export const TaskFilters = ({
               onChange={(e) => onSearchChange(e.target.value)}
               placeholder="Search tasks…"
               aria-label="Search tasks by title"
-              className="block h-10 w-full rounded-[11px] border border-[#E4E7EC] bg-[#F7F8FC] pl-10 pr-11 text-base text-[#101828] placeholder:text-[#98A2B3] transition-all duration-150 hover:border-[#D0D5DD] focus:border-[#4F46E5] focus:bg-white focus:ring-4 focus:ring-indigo-500/12 sm:text-sm"
+              className="block h-10 w-full rounded-[11px] border border-[#E4E7EC] bg-[#F7F8FC] pl-10 pr-8 text-base text-[#101828] placeholder:text-[#667085] transition-all duration-150 hover:border-[#D0D5DD] focus:border-[#4F46E5] focus:bg-white focus:ring-4 focus:ring-indigo-500/12 sm:text-sm"
             />
             {search ? (
               <button
@@ -127,51 +144,46 @@ export const TaskFilters = ({
             mobileFiltersOpen ? 'grid' : 'hidden'
           } grid-cols-1 gap-2.5 sm:grid sm:grid-cols-3 lg:flex lg:shrink-0 lg:items-center`}
         >
-          <select
+          <FilterControl
+            icon={<CircleDashed size={15} />}
+            active={status}
             value={status}
             onChange={(e) => onStatusChange(e.target.value)}
             aria-label="Filter by status"
-            className={`h-10 rounded-[11px] border bg-white px-3 text-base font-medium text-[#101828] transition-colors hover:border-[#D0D5DD] focus:border-[#4F46E5] sm:text-sm ${
-              status ? 'border-indigo-300 bg-[#EEF2FF]/40 text-[#4338CA]' : 'border-[#E4E7EC]'
-            }`}
           >
-            <option value="">All Statuses</option>
+            <option value="">All statuses</option>
             {TASK_STATUS_OPTIONS.map((option) => (
               <option key={option.value} value={option.value}>
                 {option.label}
               </option>
             ))}
-          </select>
+          </FilterControl>
 
-          <select
+          <FilterControl
+            icon={<Flag size={15} />}
+            active={priority}
             value={priority}
             onChange={(e) => onPriorityChange(e.target.value)}
             aria-label="Filter by priority"
-            className={`h-10 rounded-[11px] border bg-white px-3 text-base font-medium text-[#101828] transition-colors hover:border-[#D0D5DD] focus:border-[#4F46E5] sm:text-sm ${
-              priority ? 'border-indigo-300 bg-[#EEF2FF]/40 text-[#4338CA]' : 'border-[#E4E7EC]'
-            }`}
           >
-            <option value="">All Priorities</option>
+            <option value="">All priorities</option>
             {TASK_PRIORITY_OPTIONS.map((option) => (
               <option key={option.value} value={option.value}>
                 {option.label}
               </option>
             ))}
-          </select>
+          </FilterControl>
 
-          <select
+          <FilterControl
+            icon={<ArrowUpDown size={15} />}
+            active={sort !== 'asc'}
             value={sort}
             onChange={(e) => onSortChange(e.target.value)}
             aria-label="Sort by due date"
-            className={`h-10 rounded-[11px] border bg-white px-3 text-base font-medium text-[#101828] transition-colors hover:border-[#D0D5DD] focus:border-[#4F46E5] sm:text-sm ${
-              sort !== 'asc'
-                ? 'border-indigo-300 bg-[#EEF2FF]/40 text-[#4338CA]'
-                : 'border-[#E4E7EC]'
-            }`}
           >
-            <option value="asc">Due Date: Earliest</option>
-            <option value="desc">Due Date: Latest</option>
-          </select>
+            <option value="asc">Earliest due</option>
+            <option value="desc">Latest due</option>
+          </FilterControl>
 
           {/* Segmented View Mode Switcher (desktop table vs grid) */}
           <div
@@ -186,7 +198,7 @@ export const TaskFilters = ({
               title="Table view"
               className={`inline-flex h-8 items-center gap-1.5 rounded-[8px] px-2.5 text-xs font-semibold transition-all duration-150 ${
                 viewMode === 'table'
-                  ? 'bg-white text-[#101828] shadow-tv-xs ring-1 ring-[#E4E7EC]/80'
+                  ? 'bg-white text-indigo-700 shadow-sm ring-1 ring-indigo-100'
                   : 'text-[#667085] hover:text-[#101828]'
               }`}
             >
@@ -200,7 +212,7 @@ export const TaskFilters = ({
               title="Grid view"
               className={`inline-flex h-8 items-center gap-1.5 rounded-[8px] px-2.5 text-xs font-semibold transition-all duration-150 ${
                 viewMode === 'grid'
-                  ? 'bg-white text-[#101828] shadow-tv-xs ring-1 ring-[#E4E7EC]/80'
+                  ? 'bg-white text-indigo-700 shadow-sm ring-1 ring-indigo-100'
                   : 'text-[#667085] hover:text-[#101828]'
               }`}
             >

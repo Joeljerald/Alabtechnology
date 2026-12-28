@@ -151,7 +151,7 @@ export const DashboardPage = () => {
     const handleKeyDown = (event) => {
       if (isTypingTarget(event.target) || isFormOpen || viewingTask || deletingTask) return;
 
-      if (event.key === '/' && !event.metaKey && !event.ctrlKey) {
+      if (searchInputRef.current && event.key === '/' && !event.metaKey && !event.ctrlKey) {
         event.preventDefault();
         searchInputRef.current?.focus();
       }
@@ -290,6 +290,10 @@ export const DashboardPage = () => {
     debouncedSearch.trim() || statusFilter || priorityFilter || sortOrder !== 'asc'
   );
 
+  // Keep filters available for zero results, including when the summary fails.
+  const isEmptyWorkspace = !isSummaryLoading && !summaryError && summary.total === 0 &&
+    !isTasksLoading && !tasksError && tasks.length === 0 && !hasActiveFilters && !searchInput;
+
   const completionPercent =
     summary.total > 0 ? Math.round((summary.completed / summary.total) * 100) : 0;
   const firstName = user?.name?.split(' ')[0] || 'there';
@@ -302,12 +306,12 @@ export const DashboardPage = () => {
         {/* Workspace Header */}
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
-            <p className="flex items-center gap-1.5 text-sm font-medium text-[#565d78]">
-              <Sun size={16} className="shrink-0 text-amber-600" aria-hidden="true" />
+            <p className="flex items-center gap-1.5 text-sm font-medium text-slate-600 sm:text-base">
+              <Sun size={18} className="shrink-0 text-amber-600" aria-hidden="true" />
               <span className="truncate">{getContextualGreeting()}, {firstName}</span>
             </p>
             <div className="mt-1 flex flex-wrap items-center gap-3">
-              <h1 className="font-display text-[clamp(1.65rem,2.5vw,2.25rem)] font-extrabold leading-tight tracking-[-0.04em]">
+              <h1 className="font-display text-[clamp(1.65rem,2.5vw,2.25rem)] font-extrabold leading-tight tracking-[-0.025em]">
                 My Tasks
               </h1>
               {!isSummaryLoading && !summaryError && summary.total > 0 && (
@@ -359,22 +363,24 @@ export const DashboardPage = () => {
           />
         )}
 
-        <div className="task-surface">
-          <TaskFilters
-            search={searchInput}
-            status={statusFilter}
-            priority={priorityFilter}
-            sort={sortOrder}
-            viewMode={viewMode}
-            totalItems={isTasksLoading || tasksError ? null : pagination.totalItems}
-            searchInputRef={searchInputRef}
-            onSearchChange={handleSearchChange}
-            onStatusChange={handleStatusChange}
-            onPriorityChange={handlePriorityChange}
-            onSortChange={handleSortChange}
-            onViewModeChange={setViewMode}
-            onClearFilters={handleClearFilters}
-          />
+        <div className={isEmptyWorkspace ? "first-workspace" : "task-surface"}>
+          {!isEmptyWorkspace && (
+            <TaskFilters
+              search={searchInput}
+              status={statusFilter}
+              priority={priorityFilter}
+              sort={sortOrder}
+              viewMode={viewMode}
+              totalItems={isTasksLoading || tasksError ? null : pagination.totalItems}
+              searchInputRef={searchInputRef}
+              onSearchChange={handleSearchChange}
+              onStatusChange={handleStatusChange}
+              onPriorityChange={handlePriorityChange}
+              onSortChange={handleSortChange}
+              onViewModeChange={setViewMode}
+              onClearFilters={handleClearFilters}
+            />
+          )}
 
           <TaskList
             tasks={tasks}

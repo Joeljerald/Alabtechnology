@@ -64,7 +64,7 @@ export const EmptyState = ({ variant = 'no-tasks', title, description, onAction,
       <div className="first-task">
         <div>
           <h3 className="text-2xl font-bold tracking-tight">{title}</h3>
-          <p className="mt-2 text-sm text-indigo-100">{description}</p>
+          <p className="mt-2 text-[15px] text-indigo-50">{description}</p>
           <Button onClick={onAction} variant="secondary" className="mt-5">
             <Plus className="h-4 w-4" />
             {actionLabel}

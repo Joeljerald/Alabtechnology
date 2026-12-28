@@ -48,7 +48,7 @@
 
 | Login Page | Registration Page | Mobile Login (`390px`) |
 | :---: | :---: | :---: |
-| <img src="./docs/screenshots/login.png" alt="TaskVector login page with Clarity in motion showcase" width="100%" /> | <img src="./docs/screenshots/register.png" alt="TaskVector registration page with password rules" width="100%" /> | <img src="./docs/screenshots/mobile-login.png" alt="TaskVector mobile login view" width="240" /> |
+| <img src="./docs/screenshots/login.png" alt="TaskVector login page with the paper plane illustration" width="100%" /> | <img src="./docs/screenshots/register.png" alt="TaskVector registration page with password rules" width="100%" /> | <img src="./docs/screenshots/mobile-login.png" alt="TaskVector mobile login view" width="240" /> |
 
 #### Workspace Views &amp; Dialogs
 
@@ -65,6 +65,10 @@
 | Mobile Dashboard (`390px`) | Empty Dashboard |
 | :---: | :---: |
 | <img src="./docs/screenshots/mobile-dashboard.png" alt="TaskVector mobile dashboard with summary cards and task cards" width="260" /> | <img src="./docs/screenshots/empty-state.png" alt="TaskVector empty dashboard state" width="100%" /> |
+
+| Register | First task | Filters | Create task |
+| :---: | :---: | :---: | :---: |
+| ![Register on mobile](./docs/screenshots/mobile-register.png) | ![New workspace on mobile](./docs/screenshots/mobile-empty.png) | ![Mobile filters](./docs/screenshots/mobile-filters.png) | ![Create a task on mobile](./docs/screenshots/mobile-create.png) |
 
 </details>
 

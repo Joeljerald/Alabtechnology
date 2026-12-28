@@ -15,7 +15,7 @@ export const DeleteConfirmModal = ({ task, isDeleting, onCancel, onConfirm }) =>
       maxWidthClass="max-w-md"
       initialFocusRef={cancelButtonRef}
     >
-      <div className="p-6">
+      <div className="delete-prompt p-6">
         <div className="flex items-start gap-4">
           <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-rose-50 text-[#DC2626] ring-1 ring-rose-200/80">
             <AlertTriangle className="h-5 w-5" aria-hidden="true" />

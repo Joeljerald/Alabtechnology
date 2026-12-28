@@ -32,7 +32,7 @@ const CompleteToggle = ({ task, isToggling, onToggle }) => {
       aria-label={
         isCompleted ? `Mark "${task.title}" as To Do` : `Mark "${task.title}" as Completed`
       }
-      className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-all duration-150 active:scale-90 disabled:opacity-50 ${
+      className={`task-toggle mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-all duration-150 active:scale-90 disabled:opacity-50 ${
         isCompleted
           ? 'border-[#16A34A] bg-[#16A34A] text-white shadow-sm'
           : 'border-[#D0D5DD] bg-white text-transparent hover:border-[#4F46E5] hover:bg-[#EEF2FF] hover:text-[#4F46E5]'
@@ -91,7 +91,7 @@ export const TaskList = ({
       <EmptyState
         variant="no-tasks"
         title="Ready for your first task?"
-        description="Add a task, set a priority, and start tracking your progress."
+        description="Choose a priority and set a due date."
         actionLabel="Create your first task"
         onAction={onCreateTask}
       />
@@ -310,7 +310,7 @@ export const TaskList = ({
                 </div>
               </div>
 
-              <div className="mt-4 flex flex-wrap items-center justify-end gap-2 border-t border-[#F2F4F7] pt-3">
+              <div className="task-actions">
                 <button
                   type="button"
                   onClick={() => onViewTask(task)}
