@@ -227,11 +227,11 @@ export const TaskList = ({
                   onClick={() => onViewTask(task)}
                   className="block w-full text-left"
                 >
-                  <h3 className="line-clamp-2 text-sm font-semibold leading-snug text-[#0F172A]">
+                  <h3 className="line-clamp-2 break-words text-sm font-semibold leading-snug text-[#0F172A]">
                     {task.title}
                   </h3>
                   {task.description && (
-                    <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[#64748B]">
+                    <p className="mt-1 line-clamp-2 break-words text-xs leading-relaxed text-[#64748B]">
                       {task.description}
                     </p>
                   )}
