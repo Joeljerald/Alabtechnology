@@ -24,7 +24,7 @@ const startServer = async () => {
     console.log('Connected to MongoDB');
 
     const server = app.listen(env.port, () => {
-      console.log(`Taskora server running on port ${env.port}`);
+      console.log(`TaskVector server running on port ${env.port}`);
     });
 
     const shutdown = () => {

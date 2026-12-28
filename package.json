@@ -1,8 +1,8 @@
 {
-  "name": "taskora",
+  "name": "taskvector",
   "version": "1.0.0",
   "private": true,
-  "description": "Taskora - Clean MERN Stack task management application",
+  "description": "TaskVector - Clean MERN Stack task management application",
   "scripts": {
     "install:all": "npm install && npm --prefix server install && npm --prefix client install",
     "dev": "concurrently -n API,WEB -c blue,magenta \"npm --prefix server run dev\" \"npm --prefix client run dev\"",

@@ -1,9 +1,9 @@
 <div align="center">
-  <img src="./client/public/favicon.svg" alt="Taskora logo" width="48" height="48" />
-  <h1>Taskora</h1>
+  <img src="./client/public/favicon.svg" alt="TaskVector logo" width="48" height="48" />
+  <h1>TaskVector</h1>
   <p><strong>A personal task tracker built with the MERN stack.</strong></p>
   <p>
-    Taskora helps users organize tasks, manage priorities, track deadlines, and monitor progress
+    TaskVector helps users organize tasks, manage priorities, track deadlines, and monitor progress
     through a responsive dashboard with authenticated, user-specific task management.
   </p>
 
@@ -31,7 +31,7 @@
 
 <img
   src="./docs/screenshots/dashboard.png"
-  alt="Taskora dashboard showing task statistics, filters, and task management table"
+  alt="TaskVector dashboard showing task statistics, filters, and task management table"
   width="100%"
 />
 
@@ -42,7 +42,7 @@
 
 | Login Page | Registration Page |
 | :---: | :---: |
-| <img src="./docs/screenshots/login.png" alt="Taskora login page with two-column layout" width="100%" /> | <img src="./docs/screenshots/register.png" alt="Taskora registration page with password rules" width="100%" /> |
+| <img src="./docs/screenshots/login.png" alt="TaskVector login page with two-column layout" width="100%" /> | <img src="./docs/screenshots/register.png" alt="TaskVector registration page with password rules" width="100%" /> |
 
 #### Task Management
 
@@ -54,7 +54,7 @@
 
 | Mobile Dashboard (`375px`) | Empty Dashboard |
 | :---: | :---: |
-| <img src="./docs/screenshots/mobile-dashboard.png" alt="Taskora mobile dashboard with summary cards and task cards" width="280" /> | <img src="./docs/screenshots/empty-state.png" alt="Taskora empty dashboard state" width="100%" /> |
+| <img src="./docs/screenshots/mobile-dashboard.png" alt="TaskVector mobile dashboard with summary cards and task cards" width="280" /> | <img src="./docs/screenshots/empty-state.png" alt="TaskVector empty dashboard state" width="100%" /> |
 
 </details>
 
@@ -154,11 +154,13 @@ Register a new sample account directly from the UI to begin creating and managin
 
 ### Backend (`server/.env.example`)
 
+For an existing installation, keep your current `MONGO_URI` to continue using the same accounts and tasks. New local installations default to the `taskvector` database.
+
 | Variable | Required | Safe Local Example | Purpose |
 | :--- | :--- | :--- | :--- |
 | `PORT` | No | `5000` | Express server port |
 | `NODE_ENV` | No | `development` | Runtime mode (`development`, `production`, `test`) |
-| `MONGO_URI` | Yes (for `dev`) | `mongodb://127.0.0.1:27017/taskora` | MongoDB connection string |
+| `MONGO_URI` | Yes (for `dev`) | `mongodb://127.0.0.1:27017/taskvector` | MongoDB connection string |
 | `JWT_SECRET` | Yes (development and production) | *(generated locally)* | Secret key used to sign and verify JWT cookies |
 | `JWT_EXPIRES_IN` | No | `1d` | Shared lifetime of the JWT and sign-in cookie |
 | `CLIENT_URL` | No | `http://localhost:5173` | Allowed frontend origin for CORS and `Origin` checks |
@@ -245,7 +247,7 @@ Requests from the React UI flow through a centralized Axios client (`withCredent
 Alabtechnology/
 ├── client/
 │   ├── public/
-│   │   └── favicon.svg          # Taskora browser icon
+│   │   └── favicon.svg          # TaskVector browser icon
 │   ├── src/
 │   │   ├── components/
 │   │   │   ├── auth/            # Two-column AuthLayout
