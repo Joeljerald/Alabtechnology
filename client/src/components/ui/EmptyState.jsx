@@ -6,7 +6,7 @@ const NoTasksIllustration = () => (
     viewBox="0 0 180 124"
     fill="none"
     aria-hidden="true"
-    className="h-28 w-44"
+    className="h-20 w-32 sm:h-24 sm:w-36"
   >
     <rect x="26" y="18" width="112" height="82" rx="16" fill="#EEF2FF" />
     <rect
@@ -127,7 +127,7 @@ export const EmptyState = ({ variant = 'no-tasks', title, description, onAction,
 
   return (
     <div
-      className={`flex flex-col items-center justify-center rounded-[20px] px-6 py-14 text-center shadow-tv-card ${
+      className={`flex flex-col items-center justify-center rounded-[20px] px-6 py-7 text-center shadow-tv-card sm:py-8 ${
         isError
           ? 'border border-rose-200/90 bg-white'
           : variant === 'no-tasks'
@@ -139,10 +139,10 @@ export const EmptyState = ({ variant = 'no-tasks', title, description, onAction,
       {variant === 'no-results' && <NoResultsIllustration />}
       {variant === 'error' && <ErrorIllustration />}
 
-      <h3 className="font-display mt-4 text-lg font-bold tracking-tight text-[#101828]">
+      <h3 className="font-display mt-2.5 text-lg font-bold tracking-tight text-[#101828]">
         {title}
       </h3>
-      <p className="mt-1.5 max-w-sm text-[14px] leading-relaxed text-[#475467]">
+      <p className="mt-1 max-w-sm text-[14px] leading-relaxed text-[#475467]">
         {description}
       </p>
 
@@ -150,7 +150,7 @@ export const EmptyState = ({ variant = 'no-tasks', title, description, onAction,
         <Button
           onClick={onAction}
           variant={variant === 'no-results' ? 'secondary' : 'primary'}
-          className="mt-6"
+          className="mt-4"
         >
           {variant === 'no-tasks' && <Plus className="h-4 w-4" />}
           {variant === 'no-results' && <RotateCcw className="h-4 w-4" />}

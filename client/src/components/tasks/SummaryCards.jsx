@@ -58,9 +58,9 @@ const CARDS = [
 
 const getShareLabel = (key, count, total) => {
   if (total === 0) return key === 'total' ? 'No tasks yet' : '0% of total';
-  if (key === 'total') return 'Across all statuses';
+  if (key === 'total') return 'All statuses';
   const pct = Math.round((count / total) * 100);
-  return key === 'completed' ? `${pct}% completion rate` : `${pct}% of total`;
+  return key === 'completed' ? `${pct}% done rate` : `${pct}% of total`;
 };
 
 export const SummaryCards = ({ summary, activeStatus, onSelectStatus, isLoading }) => {
@@ -158,14 +158,14 @@ export const SummaryCards = ({ summary, activeStatus, onSelectStatus, isLoading 
                 </span>
               </div>
 
-              <div className="relative z-10 mt-4">
+              <div className="relative z-10 mt-3.5 sm:mt-4">
                 <p className={`text-[13px] font-semibold sm:text-[14px] ${card.labelColor}`}>
                   {card.label}
                 </p>
-                <p className="font-display mt-1 text-[30px] font-extrabold leading-none tracking-[-0.03em] text-[#101828] tabular-nums sm:text-[36px]">
+                <p className="font-display mt-1 text-[28px] font-extrabold leading-none tracking-[-0.03em] text-[#101828] tabular-nums sm:text-[36px]">
                   {count}
                 </p>
-                <p className="mt-1.5 truncate text-xs font-medium text-[#475467]">
+                <p className="mt-1.5 truncate text-[11px] font-medium text-[#475467] sm:text-xs">
                   {getShareLabel(card.key, count, total)}
                 </p>
               </div>

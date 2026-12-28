@@ -189,7 +189,7 @@ export const TaskFormModal = ({ isOpen, task, onClose, onSubmit, isSubmitting })
           <div
             role="radiogroup"
             aria-label="Task status"
-            className="grid grid-cols-3 gap-2"
+            className="flex flex-wrap gap-2 sm:grid sm:grid-cols-3"
           >
             {TASK_STATUS_OPTIONS.map((option) => {
               const selected = formData.status === option.value;
@@ -201,14 +201,14 @@ export const TaskFormModal = ({ isOpen, task, onClose, onSubmit, isSubmitting })
                   role="radio"
                   aria-checked={selected}
                   onClick={() => setFormData((prev) => ({ ...prev, status: option.value }))}
-                  className={`flex h-10 items-center justify-center gap-1.5 rounded-[11px] border px-2 text-xs font-semibold transition-all duration-150 ${
+                  className={`flex h-10 flex-1 items-center justify-center gap-1.5 rounded-[11px] border px-3 text-xs font-semibold whitespace-nowrap transition-all duration-150 ${
                     selected
                       ? meta.activeOptionClass
                       : 'border-[#E4E7EC] bg-white text-[#475467] hover:bg-[#F7F8FC]'
                   }`}
                 >
                   <span className={`h-2 w-2 shrink-0 rounded-full ${meta.dotClass}`} />
-                  <span className="truncate">{option.label}</span>
+                  <span>{option.label}</span>
                 </button>
               );
             })}

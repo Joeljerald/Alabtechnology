@@ -59,6 +59,16 @@ export const DashboardPage = () => {
   const [viewingTask, setViewingTask] = useState(null);
   const [deletingTask, setDeletingTask] = useState(null);
   const [isDeletingTask, setIsDeletingTask] = useState(false);
+  const [showMobileFab, setShowMobileFab] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setShowMobileFab(window.scrollY > 220);
+    };
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
   const refreshSummary = () => setSummaryRevision((value) => value + 1);
   const refreshTasks = () => setTasksRevision((value) => value + 1);
@@ -431,15 +441,17 @@ export const DashboardPage = () => {
         onConfirm={handleConfirmDelete}
       />
 
-      {/* Mobile Quick-Create Floating Action Button */}
-      <button
-        type="button"
-        onClick={handleOpenCreateModal}
-        aria-label="Create new task"
-        className="fixed bottom-[calc(1.25rem+env(safe-area-inset-bottom))] right-5 z-30 inline-flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-[#4F46E5] to-[#4338CA] text-white shadow-[0_10px_24px_-4px_rgba(79,70,229,0.55)] transition-transform duration-150 hover:scale-105 active:scale-95 sm:hidden"
-      >
-        <Plus className="h-5 w-5" aria-hidden="true" />
-      </button>
+      {/* Mobile Quick-Create Floating Action Button (appears after scrolling past top CTA) */}
+      {showMobileFab && (
+        <button
+          type="button"
+          onClick={handleOpenCreateModal}
+          aria-label="Create new task"
+          className="tv-modal-enter fixed bottom-[calc(1.25rem+env(safe-area-inset-bottom))] right-5 z-30 inline-flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-[#4F46E5] to-[#4338CA] text-white shadow-[0_10px_24px_-4px_rgba(79,70,229,0.55)] transition-transform duration-150 hover:scale-105 active:scale-95 sm:hidden"
+        >
+          <Plus className="h-5 w-5" aria-hidden="true" />
+        </button>
+      )}
     </div>
   );
 };
