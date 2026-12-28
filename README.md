@@ -1,7 +1,13 @@
 <div align="center">
   <img src="./client/public/favicon.svg" alt="TaskVector logo" width="48" height="48" />
   <h1>TaskVector</h1>
-  <p><strong>A personal task tracker built with the MERN stack.</strong></p>
+  <p><strong>A personal task workspace built with the MERN stack.</strong></p>
+  <p>
+    <a href="https://taskvector-jet.vercel.app"><strong>Live Application &rarr; taskvector-jet.vercel.app</strong></a>
+  </p>
+  <p>
+    <sub>Note: The backend is hosted on Render&apos;s free tier and may take 20–40 seconds to wake after a period of inactivity.</sub>
+  </p>
   <p>
     TaskVector helps users organize tasks, manage priorities, track deadlines, and monitor progress
     through a responsive dashboard with authenticated, user-specific task management.
@@ -36,25 +42,29 @@
 />
 
 <details>
-<summary><strong>More screenshots: Authentication, Task Modals, Mobile View, and Empty State</strong></summary>
+<summary><strong>More screenshots: Authentication, Grid View, Task Modals, Mobile Views, and Empty State</strong></summary>
 
 #### Authentication
 
-| Login Page | Registration Page |
-| :---: | :---: |
-| <img src="./docs/screenshots/login.png" alt="TaskVector login page with two-column layout" width="100%" /> | <img src="./docs/screenshots/register.png" alt="TaskVector registration page with password rules" width="100%" /> |
-
-#### Task Management
-
-| Create Task Modal | Edit Task Modal | Task Details Modal |
+| Login Page | Registration Page | Mobile Login (`390px`) |
 | :---: | :---: | :---: |
-| <img src="./docs/screenshots/create-task.png" alt="Create new task modal" width="100%" /> | <img src="./docs/screenshots/edit-task.png" alt="Edit existing task modal" width="100%" /> | <img src="./docs/screenshots/task-details.png" alt="Task details modal" width="100%" /> |
+| <img src="./docs/screenshots/login.png" alt="TaskVector login page with Clarity in motion showcase" width="100%" /> | <img src="./docs/screenshots/register.png" alt="TaskVector registration page with password rules" width="100%" /> | <img src="./docs/screenshots/mobile-login.png" alt="TaskVector mobile login view" width="240" /> |
 
-#### Responsive Experience & Empty State
+#### Workspace Views &amp; Dialogs
 
-| Mobile Dashboard (`375px`) | Empty Dashboard |
+| Grid View | Create Task Modal | Edit Task Modal |
+| :---: | :---: | :---: |
+| <img src="./docs/screenshots/grid-view.png" alt="TaskVector dashboard in card grid view" width="100%" /> | <img src="./docs/screenshots/create-task.png" alt="Create new task modal" width="100%" /> | <img src="./docs/screenshots/edit-task.png" alt="Edit existing task modal" width="100%" /> |
+
+| Task Details Modal | Delete Confirmation Modal |
 | :---: | :---: |
-| <img src="./docs/screenshots/mobile-dashboard.png" alt="TaskVector mobile dashboard with summary cards and task cards" width="280" /> | <img src="./docs/screenshots/empty-state.png" alt="TaskVector empty dashboard state" width="100%" /> |
+| <img src="./docs/screenshots/task-details.png" alt="Task details modal" width="100%" /> | <img src="./docs/screenshots/delete-confirmation.png" alt="Delete confirmation modal" width="100%" /> |
+
+#### Responsive Experience &amp; Empty State
+
+| Mobile Dashboard (`390px`) | Empty Dashboard |
+| :---: | :---: |
+| <img src="./docs/screenshots/mobile-dashboard.png" alt="TaskVector mobile dashboard with summary cards and task cards" width="260" /> | <img src="./docs/screenshots/empty-state.png" alt="TaskVector empty dashboard state" width="100%" /> |
 
 </details>
 
