@@ -191,6 +191,22 @@ describe('Tasks API', () => {
   });
 
   describe('Task aggregation', () => {
+    it('keeps counts and filtered results in sync when completing and reopening a task', async () => {
+      const { agent } = await registerAndGetAgent('Dan', 'dan@example.com');
+      const created = await agent.post('/api/tasks')
+        .send({ title: 'Review release notes', dueDate: '2026-12-28' }).expect(201);
+      const id = created.body.data.task._id;
+
+      for (const status of ['completed', 'todo']) {
+        await agent.patch('/api/tasks/' + id).send({ status }).expect(200);
+        const completed = status === 'completed' ? 1 : 0;
+        const summary = await agent.get('/api/tasks/summary').expect(200);
+        expect(summary.body.data).toEqual({ total: 1, todo: 1 - completed, inProgress: 0, completed });
+        const open = await agent.get('/api/tasks?status=todo').expect(200);
+        expect(open.body.data.pagination.totalItems).toBe(1 - completed);
+      }
+    });
+
     it('should return zero counts for an empty dashboard', async () => {
       const { agent } = await registerAndGetAgent('Dan', 'dan@example.com');
 
