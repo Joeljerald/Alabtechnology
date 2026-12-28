@@ -2,7 +2,7 @@ import axios from 'axios';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 
-export const api = axios.create({
+const api = axios.create({
   baseURL: API_BASE_URL,
   withCredentials: true,
   timeout: 45000,
@@ -11,6 +11,24 @@ export const api = axios.create({
   },
 });
 
+// Tasks
+export const createTask = (form) => api.post('/tasks', form);
+
+export const getTasks = (params, signal) => api.get('/tasks', { params, signal });
+
+export const updateTask = (id, form) => api.patch(`/tasks/${id}`, form);
+
+export const deleteTask = (id) => api.delete(`/tasks/${id}`);
+
+export const getTaskSummary = (signal) => api.get('/tasks/summary', { signal });
+
+// Account
+export const registerUser = (form) => api.post('/auth/register', form);
+export const loginUser = (form) => api.post('/auth/login', form);
+export const logoutUser = () => api.post('/auth/logout');
+export const getCurrentUser = () => api.get('/auth/me');
+
+// Handle expired sessions in one place.
 let onUnauthorizedCallback = null;
 
 export const registerUnauthorizedHandler = (handler) => {

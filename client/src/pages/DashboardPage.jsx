@@ -12,8 +12,9 @@ import { TaskList } from '../components/tasks/TaskList.jsx';
 import { Button } from '../components/ui/Button.jsx';
 import { useAuth } from '../hooks/useAuth.js';
 import { useDebounce } from '../hooks/useDebounce.js';
-import { getApiErrorMessage } from '../services/api.js';
-import { taskService } from '../services/taskService.js';
+import {
+  createTask, getTasks, updateTask, deleteTask, getTaskSummary, getApiErrorMessage,
+} from '../services/api.js';
 import { getContextualGreeting } from '../utils/taskConstants.js';
 
 const PAGE_SIZE = 10;
@@ -70,6 +71,7 @@ export const DashboardPage = () => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  // Changing a counter reruns its fetch effect, even if the filters are unchanged.
   const refreshSummary = () => setSummaryRevision((value) => value + 1);
   const refreshTasks = () => setTasksRevision((value) => value + 1);
 
@@ -81,8 +83,8 @@ export const DashboardPage = () => {
       setIsSummaryLoading(true);
       setSummaryError('');
       try {
-        const data = await taskService.getSummary(signal);
-        if (!signal.aborted) setSummary(data);
+        const result = await getTaskSummary(signal);
+        if (!signal.aborted) setSummary(result.data.data);
       } catch (error) {
         if (!signal.aborted) {
           setSummaryError(getApiErrorMessage(error, 'Could not load your task summary.'));
@@ -104,18 +106,14 @@ export const DashboardPage = () => {
       setIsTasksLoading(true);
       setTasksError('');
       try {
-        const data = await taskService.getTasks(
-          {
-            search: debouncedSearch.trim(),
-            status: statusFilter,
-            priority: priorityFilter,
-            sort: sortOrder,
-            page,
-            limit: PAGE_SIZE,
-          },
-          signal
-        );
+        const params = { page, limit: PAGE_SIZE, sort: sortOrder };
+        if (debouncedSearch.trim()) params.search = debouncedSearch.trim();
+        if (statusFilter) params.status = statusFilter;
+        if (priorityFilter) params.priority = priorityFilter;
+
+        const result = await getTasks(params, signal);
         if (signal.aborted) return;
+        const data = result.data.data;
         // Editing a task can remove the final match on a filtered page.
         if (page > 1 && data.tasks.length === 0) {
           setPage(Math.max(1, data.pagination.totalPages));
@@ -219,7 +217,7 @@ export const DashboardPage = () => {
     setTogglingTaskId(task._id);
 
     try {
-      await taskService.updateTask(task._id, { status: nextStatus });
+      await updateTask(task._id, { status: nextStatus });
       toast.success(
         nextStatus === 'completed' ? 'Task marked completed' : 'Task moved to To Do'
       );
@@ -232,14 +230,15 @@ export const DashboardPage = () => {
     }
   };
 
-  const handleFormSubmit = async (payload) => {
+  // The same form creates a new task or edits the selected task.
+  const handleFormSubmit = async (form) => {
     setIsSubmittingTask(true);
     try {
       if (editingTask) {
-        await taskService.updateTask(editingTask._id, payload);
+        await updateTask(editingTask._id, form);
         toast.success('Task updated successfully');
       } else {
-        await taskService.createTask(payload);
+        await createTask(form);
         toast.success('Task created successfully');
       }
       setIsFormOpen(false);
@@ -263,7 +262,7 @@ export const DashboardPage = () => {
     setIsDeletingTask(true);
 
     try {
-      await taskService.deleteTask(deletingTask._id);
+      await deleteTask(deletingTask._id);
       toast.success('Task deleted');
       setDeletingTask(null);
 

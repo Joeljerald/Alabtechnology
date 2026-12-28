@@ -272,7 +272,7 @@ Alabtechnology/
 │   │   ├── hooks/               # useAuth, useDebounce
 │   │   ├── pages/               # LoginPage, RegisterPage, DashboardPage
 │   │   ├── routes/              # ProtectedRoute, PublicOnlyRoute
-│   │   ├── services/            # api, authService, taskService
+│   │   ├── services/            # api.js (Axios requests and errors)
 │   │   ├── utils/               # dateUtils, dialogFocus, taskConstants
 │   │   ├── App.jsx
 │   │   ├── index.css

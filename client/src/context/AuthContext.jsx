@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import { registerUnauthorizedHandler } from '../services/api.js';
-import { authService } from '../services/authService.js';
-import { AuthContext } from './authContextValue.js';
+import {
+  getCurrentUser, loginUser, logoutUser, registerUser, registerUnauthorizedHandler,
+} from '../services/api.js';
+import { AuthContext } from '../hooks/useAuth.js';
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
@@ -22,9 +23,9 @@ export const AuthProvider = ({ children }) => {
 
     const restoreSession = async () => {
       try {
-        const currentUser = await authService.getCurrentUser();
+        const result = await getCurrentUser();
         if (isMounted) {
-          setUser(currentUser);
+          setUser(result.data.data.user);
         }
       } catch {
         if (isMounted) {
@@ -44,22 +45,22 @@ export const AuthProvider = ({ children }) => {
     };
   }, []);
 
-  const login = useCallback(async (credentials) => {
-    const loggedInUser = await authService.login(credentials);
-    setUser(loggedInUser);
-    return loggedInUser;
-  }, []);
+  const login = async (form) => {
+    const result = await loginUser(form);
+    setUser(result.data.data.user);
+    return result.data.data.user;
+  };
 
-  const register = useCallback(async (payload) => {
-    const createdUser = await authService.register(payload);
-    setUser(createdUser);
-    return createdUser;
-  }, []);
+  const register = async (form) => {
+    const result = await registerUser(form);
+    setUser(result.data.data.user);
+    return result.data.data.user;
+  };
 
-  const logout = useCallback(async () => {
-    await authService.logout();
+  const logout = async () => {
+    await logoutUser();
     setUser(null);
-  }, []);
+  };
 
   return (
     <AuthContext.Provider

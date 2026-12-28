@@ -5,30 +5,26 @@ import { asyncHandler } from '../utils/asyncHandler.js';
 
 const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-const ensureValidObjectId = (id) => {
+// A task ID alone is not enough. The signed-in user must own the task.
+const taskFilter = (req) => {
+  const { id } = req.params;
   if (!mongoose.Types.ObjectId.isValid(id)) {
     throw new ApiError(400, 'Invalid task ID');
   }
+  return { _id: id, user: req.user.id };
 };
 
 export const getTasks = asyncHandler(async (req, res) => {
   const { search, status, priority, sort, page, limit } = req.validatedQuery;
 
-  const filter = {
-    user: req.user.id,
-  };
+  const filter = { user: req.user.id };
 
   if (search) {
     filter.title = { $regex: escapeRegex(search), $options: 'i' };
   }
 
-  if (status) {
-    filter.status = status;
-  }
-
-  if (priority) {
-    filter.priority = priority;
-  }
+  if (status) filter.status = status;
+  if (priority) filter.priority = priority;
 
   const sortDirection = sort === 'desc' ? -1 : 1;
   const skip = (page - 1) * limit;
@@ -43,18 +39,13 @@ export const getTasks = asyncHandler(async (req, res) => {
     Task.countDocuments(filter),
   ]);
 
-  const totalPages = totalItems === 0 ? 0 : Math.ceil(totalItems / limit);
+  const totalPages = Math.ceil(totalItems / limit);
 
   res.status(200).json({
     success: true,
     data: {
       tasks,
-      pagination: {
-        page,
-        limit,
-        totalItems,
-        totalPages,
-      },
+      pagination: { page, limit, totalItems, totalPages },
     },
   });
 });
@@ -94,12 +85,7 @@ export const getTaskSummary = asyncHandler(async (req, res) => {
 });
 
 export const getTaskById = asyncHandler(async (req, res) => {
-  ensureValidObjectId(req.params.id);
-
-  const task = await Task.findOne({
-    _id: req.params.id,
-    user: req.user.id,
-  })
+  const task = await Task.findOne(taskFilter(req))
     .select('-__v')
     .lean();
 
@@ -109,9 +95,7 @@ export const getTaskById = asyncHandler(async (req, res) => {
 
   res.status(200).json({
     success: true,
-    data: {
-      task,
-    },
+    data: { task },
   });
 });
 
@@ -130,15 +114,12 @@ export const createTask = asyncHandler(async (req, res) => {
   res.status(201).json({
     success: true,
     message: 'Task created successfully',
-    data: {
-      task,
-    },
+    data: { task },
   });
 });
 
 export const updateTask = asyncHandler(async (req, res) => {
-  ensureValidObjectId(req.params.id);
-
+  const filter = taskFilter(req);
   const allowedUpdates = {};
   const updatableFields = ['title', 'description', 'status', 'priority', 'dueDate'];
 
@@ -149,7 +130,7 @@ export const updateTask = asyncHandler(async (req, res) => {
   }
 
   const task = await Task.findOneAndUpdate(
-    { _id: req.params.id, user: req.user.id },
+    filter,
     { $set: allowedUpdates },
     { new: true, runValidators: true }
   );
@@ -161,19 +142,12 @@ export const updateTask = asyncHandler(async (req, res) => {
   res.status(200).json({
     success: true,
     message: 'Task updated successfully',
-    data: {
-      task,
-    },
+    data: { task },
   });
 });
 
 export const deleteTask = asyncHandler(async (req, res) => {
-  ensureValidObjectId(req.params.id);
-
-  const task = await Task.findOneAndDelete({
-    _id: req.params.id,
-    user: req.user.id,
-  });
+  const task = await Task.findOneAndDelete(taskFilter(req));
 
   if (!task) {
     throw new ApiError(404, 'Task not found');

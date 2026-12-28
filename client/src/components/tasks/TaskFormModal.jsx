@@ -16,39 +16,24 @@ import { FormField, Input } from '../ui/FormField.jsx';
 import { IconButton } from '../ui/IconButton.jsx';
 import { Modal } from '../ui/Modal.jsx';
 
+const getTaskForm = (task) => ({
+  title: task?.title || '',
+  description: task?.description || '',
+  status: task?.status || 'todo',
+  priority: task?.priority || 'medium',
+  dueDate: task ? extractCalendarDate(task.dueDate) : getTodayCalendarDate(),
+});
+
 export const TaskFormModal = ({ isOpen, task, onClose, onSubmit, isSubmitting }) => {
   const isEditing = Boolean(task);
   const titleInputRef = useRef(null);
 
-  const [formData, setFormData] = useState({
-    title: '',
-    description: '',
-    status: 'todo',
-    priority: 'medium',
-    dueDate: getTodayCalendarDate(),
-  });
+  const [formData, setFormData] = useState(() => getTaskForm(task));
   const [errors, setErrors] = useState({});
 
   useEffect(() => {
     if (!isOpen) return;
-
-    if (task) {
-      setFormData({
-        title: task.title || '',
-        description: task.description || '',
-        status: task.status || 'todo',
-        priority: task.priority || 'medium',
-        dueDate: extractCalendarDate(task.dueDate) || getTodayCalendarDate(),
-      });
-    } else {
-      setFormData({
-        title: '',
-        description: '',
-        status: 'todo',
-        priority: 'medium',
-        dueDate: getTodayCalendarDate(),
-      });
-    }
+    setFormData(getTaskForm(task));
     setErrors({});
   }, [isOpen, task]);
 
