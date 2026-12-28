@@ -1,5 +1,11 @@
-import { LayoutGrid, List, Search, X } from 'lucide-react';
-import { TASK_PRIORITY_OPTIONS, TASK_STATUS_OPTIONS } from '../../utils/taskConstants.js';
+import { useState } from 'react';
+import { LayoutGrid, List, Search, SlidersHorizontal, X } from 'lucide-react';
+import {
+  PRIORITY_META,
+  STATUS_META,
+  TASK_PRIORITY_OPTIONS,
+  TASK_STATUS_OPTIONS,
+} from '../../utils/taskConstants.js';
 
 export const TaskFilters = ({
   search,
@@ -7,7 +13,6 @@ export const TaskFilters = ({
   priority,
   sort,
   viewMode,
-  summary,
   totalItems,
   searchInputRef,
   onSearchChange,
@@ -17,129 +22,118 @@ export const TaskFilters = ({
   onViewModeChange,
   onClearFilters,
 }) => {
-  const hasActiveFilters = Boolean(search || status || priority || sort !== 'asc');
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
-  const statusTabs = [
-    { value: '', label: 'All', count: summary ? summary.total : null },
-    { value: 'todo', label: 'To Do', count: summary ? summary.todo : null },
-    { value: 'in_progress', label: 'In Progress', count: summary ? summary.inProgress : null },
-    { value: 'completed', label: 'Completed', count: summary ? summary.completed : null },
-  ];
+  const activeFilterCount =
+    (status ? 1 : 0) + (priority ? 1 : 0) + (sort !== 'asc' ? 1 : 0);
+  const hasActiveFilters = Boolean(search || activeFilterCount > 0);
+
+  const activeChips = [];
+  if (search) {
+    activeChips.push({
+      key: 'search',
+      label: `Search: "${search}"`,
+      onRemove: () => onSearchChange(''),
+    });
+  }
+  if (status) {
+    activeChips.push({
+      key: 'status',
+      label: `Status: ${STATUS_META[status]?.label || status}`,
+      onRemove: () => onStatusChange(''),
+    });
+  }
+  if (priority) {
+    activeChips.push({
+      key: 'priority',
+      label: `Priority: ${PRIORITY_META[priority]?.label || priority}`,
+      onRemove: () => onPriorityChange(''),
+    });
+  }
+  if (sort !== 'asc') {
+    activeChips.push({
+      key: 'sort',
+      label: 'Sort: Due Date Latest',
+      onRemove: () => onSortChange('asc'),
+    });
+  }
 
   return (
-    <div className="rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-[0_4px_16px_-4px_rgba(15,23,42,0.06)]">
-      {/* Top row: Segmented status tabs + View toggle */}
-      <div className="mb-3.5 flex flex-wrap items-center justify-between gap-3 border-b border-[#E2E8F0] pb-3.5">
-        <div
-          role="tablist"
-          aria-label="Filter tasks by status"
-          className="grid w-full grid-cols-2 gap-1 rounded-xl bg-[#F8FAFC] p-1 ring-1 ring-[#E2E8F0] sm:inline-flex sm:w-auto sm:flex-wrap sm:items-center"
-        >
-          {statusTabs.map((tab) => {
-            const active = status === tab.value;
-            return (
-              <button
-                key={tab.value || 'all'}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => onStatusChange(tab.value)}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-all ${
-                  active
-                    ? 'bg-white text-[#0F172A] shadow-sm ring-1 ring-slate-200/80'
-                    : 'text-[#64748B] hover:text-[#0F172A]'
-                }`}
-              >
-                <span>{tab.label}</span>
-                {tab.count != null && (
-                  <span
-                    className={`rounded-full px-1.5 py-0.5 text-[10px] tabular-nums ${
-                      active ? 'bg-[#EEF2FF] text-[#4F46E5]' : 'bg-slate-200/70 text-[#64748B]'
-                    }`}
-                  >
-                    {tab.count}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </div>
-
-        <div className="hidden items-center gap-1 rounded-xl bg-[#F8FAFC] p-1 ring-1 ring-[#E2E8F0] lg:inline-flex">
-          <button
-            type="button"
-            onClick={() => onViewModeChange('table')}
-            aria-pressed={viewMode === 'table'}
-            title="Table view"
-            className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-all ${
-              viewMode === 'table'
-                ? 'bg-white text-[#0F172A] shadow-sm ring-1 ring-slate-200/80'
-                : 'text-[#64748B] hover:text-[#0F172A]'
-            }`}
-          >
-            <List className="h-3.5 w-3.5" />
-            Table
-          </button>
-          <button
-            type="button"
-            onClick={() => onViewModeChange('grid')}
-            aria-pressed={viewMode === 'grid'}
-            title="Grid view"
-            className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-all ${
-              viewMode === 'grid'
-                ? 'bg-white text-[#0F172A] shadow-sm ring-1 ring-slate-200/80'
-                : 'text-[#64748B] hover:text-[#0F172A]'
-            }`}
-          >
-            <LayoutGrid className="h-3.5 w-3.5" />
-            Grid
-          </button>
-        </div>
-      </div>
-
-      {/* Bottom row: Search + Dropdowns */}
+    <section
+      aria-label="Search, filter, and view controls"
+      className="rounded-[18px] border border-[#E4E7EC] bg-white p-3.5 shadow-tv-card sm:p-4"
+    >
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
-        <div className="relative flex-1">
-          <Search
-            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64748B]"
-            aria-hidden="true"
-          />
-          <input
-            ref={searchInputRef}
-            type="text"
-            value={search}
-            maxLength={100}
-            onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="Search tasks..."
-            aria-label="Search tasks by title"
-            className="block h-10 w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] pl-9 pr-12 text-sm text-[#0F172A] placeholder:text-[#94A3B8] transition-colors focus:border-[#4F46E5] focus:bg-white"
-          />
-          {search ? (
-            <button
-              type="button"
-              onClick={() => onSearchChange('')}
-              aria-label="Clear search"
-              title="Clear search"
-              className="absolute inset-y-0 right-0 flex items-center pr-3 text-[#64748B] hover:text-[#0F172A]"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          ) : (
-            <kbd
+        {/* Search bar + Mobile filter sheet toggle */}
+        <div className="flex flex-1 items-center gap-2">
+          <div className="relative flex-1">
+            <Search
+              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#667085]"
               aria-hidden="true"
-              className="pointer-events-none absolute right-2.5 top-1/2 hidden -translate-y-1/2 rounded border border-[#E2E8F0] bg-white px-1.5 py-0.5 font-sans text-[10px] font-medium text-[#94A3B8] sm:inline-block"
-            >
-              /
-            </kbd>
-          )}
+            />
+            <input
+              ref={searchInputRef}
+              type="text"
+              value={search}
+              maxLength={100}
+              onChange={(e) => onSearchChange(e.target.value)}
+              placeholder="Search tasks by title..."
+              aria-label="Search tasks by title"
+              className="block h-10 w-full rounded-[11px] border border-[#E4E7EC] bg-[#F7F8FC] pl-10 pr-11 text-base text-[#101828] placeholder:text-[#98A2B3] transition-all duration-150 hover:border-[#D0D5DD] focus:border-[#4F46E5] focus:bg-white focus:ring-4 focus:ring-indigo-500/12 sm:text-sm"
+            />
+            {search ? (
+              <button
+                type="button"
+                onClick={() => onSearchChange('')}
+                aria-label="Clear search"
+                title="Clear search"
+                className="absolute inset-y-0 right-0 flex w-10 items-center justify-center rounded-r-[11px] text-[#667085] transition-colors hover:text-[#101828]"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            ) : (
+              <kbd
+                aria-hidden="true"
+                className="pointer-events-none absolute right-2.5 top-1/2 hidden -translate-y-1/2 rounded-md border border-[#E4E7EC] bg-white px-1.5 py-0.5 font-sans text-[10px] font-semibold text-[#667085] sm:inline-block"
+              >
+                /
+              </kbd>
+            )}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setMobileFiltersOpen((prev) => !prev)}
+            aria-expanded={mobileFiltersOpen}
+            className={`inline-flex h-10 shrink-0 items-center gap-1.5 rounded-[11px] border px-3 text-sm font-medium transition-colors sm:hidden ${
+              mobileFiltersOpen || activeFilterCount > 0
+                ? 'border-[#4F46E5] bg-[#EEF2FF] text-[#4F46E5]'
+                : 'border-[#E4E7EC] bg-white text-[#101828]'
+            }`}
+          >
+            <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
+            <span>Filters</span>
+            {activeFilterCount > 0 && (
+              <span className="flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#4F46E5] px-1 text-[10px] font-bold text-white tabular-nums">
+                {activeFilterCount}
+              </span>
+            )}
+          </button>
         </div>
 
-        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3 lg:flex lg:shrink-0 lg:items-center">
+        {/* Filter & Sort Controls + Segmented Table/Grid Switcher */}
+        <div
+          className={`${
+            mobileFiltersOpen ? 'grid' : 'hidden'
+          } grid-cols-1 gap-2.5 sm:grid sm:grid-cols-3 lg:flex lg:shrink-0 lg:items-center`}
+        >
           <select
             value={status}
             onChange={(e) => onStatusChange(e.target.value)}
             aria-label="Filter by status"
-            className="h-10 rounded-xl border border-[#E2E8F0] bg-white px-3 text-sm text-[#0F172A] transition-colors hover:border-slate-300 focus:border-[#4F46E5]"
+            className={`h-10 rounded-[11px] border bg-white px-3 text-base font-medium text-[#101828] transition-colors hover:border-[#D0D5DD] focus:border-[#4F46E5] sm:text-sm ${
+              status ? 'border-indigo-300 bg-[#EEF2FF]/40 text-[#4338CA]' : 'border-[#E4E7EC]'
+            }`}
           >
             <option value="">All Statuses</option>
             {TASK_STATUS_OPTIONS.map((option) => (
@@ -153,7 +147,9 @@ export const TaskFilters = ({
             value={priority}
             onChange={(e) => onPriorityChange(e.target.value)}
             aria-label="Filter by priority"
-            className="h-10 rounded-xl border border-[#E2E8F0] bg-white px-3 text-sm text-[#0F172A] transition-colors hover:border-slate-300 focus:border-[#4F46E5]"
+            className={`h-10 rounded-[11px] border bg-white px-3 text-base font-medium text-[#101828] transition-colors hover:border-[#D0D5DD] focus:border-[#4F46E5] sm:text-sm ${
+              priority ? 'border-indigo-300 bg-[#EEF2FF]/40 text-[#4338CA]' : 'border-[#E4E7EC]'
+            }`}
           >
             <option value="">All Priorities</option>
             {TASK_PRIORITY_OPTIONS.map((option) => (
@@ -167,30 +163,89 @@ export const TaskFilters = ({
             value={sort}
             onChange={(e) => onSortChange(e.target.value)}
             aria-label="Sort by due date"
-            className="h-10 rounded-xl border border-[#E2E8F0] bg-white px-3 text-sm text-[#0F172A] transition-colors hover:border-slate-300 focus:border-[#4F46E5]"
+            className={`h-10 rounded-[11px] border bg-white px-3 text-base font-medium text-[#101828] transition-colors hover:border-[#D0D5DD] focus:border-[#4F46E5] sm:text-sm ${
+              sort !== 'asc'
+                ? 'border-indigo-300 bg-[#EEF2FF]/40 text-[#4338CA]'
+                : 'border-[#E4E7EC]'
+            }`}
           >
             <option value="asc">Due Date: Earliest</option>
             <option value="desc">Due Date: Latest</option>
           </select>
+
+          {/* Segmented View Mode Switcher (desktop table vs grid) */}
+          <div
+            role="group"
+            aria-label="Task view mode"
+            className="hidden h-10 items-center gap-1 rounded-[11px] border border-[#E4E7EC] bg-[#F7F8FC] p-1 lg:inline-flex"
+          >
+            <button
+              type="button"
+              onClick={() => onViewModeChange('table')}
+              aria-pressed={viewMode === 'table'}
+              title="Table view"
+              className={`inline-flex h-8 items-center gap-1.5 rounded-[8px] px-2.5 text-xs font-semibold transition-all duration-150 ${
+                viewMode === 'table'
+                  ? 'bg-white text-[#101828] shadow-tv-xs ring-1 ring-[#E4E7EC]/80'
+                  : 'text-[#667085] hover:text-[#101828]'
+              }`}
+            >
+              <List className="h-3.5 w-3.5" aria-hidden="true" />
+              Table
+            </button>
+            <button
+              type="button"
+              onClick={() => onViewModeChange('grid')}
+              aria-pressed={viewMode === 'grid'}
+              title="Grid view"
+              className={`inline-flex h-8 items-center gap-1.5 rounded-[8px] px-2.5 text-xs font-semibold transition-all duration-150 ${
+                viewMode === 'grid'
+                  ? 'bg-white text-[#101828] shadow-tv-xs ring-1 ring-[#E4E7EC]/80'
+                  : 'text-[#667085] hover:text-[#101828]'
+              }`}
+            >
+              <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" />
+              Grid
+            </button>
+          </div>
         </div>
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 pt-1">
-        <p className="text-xs font-medium text-[#64748B]">
-          {totalItems == null ? '' : totalItems === 1 ? '1 matching task' : `${totalItems} matching tasks`}
-        </p>
+      {/* Matching Count & Removable Active Filter Chips */}
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#F2F4F7] pt-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <p className="text-xs font-semibold text-[#667085] tabular-nums">
+            {totalItems == null
+              ? 'Loading tasks...'
+              : totalItems === 1
+                ? '1 matching task'
+                : `${totalItems} matching tasks`}
+          </p>
+
+          {activeChips.map((chip) => (
+            <button
+              key={chip.key}
+              type="button"
+              onClick={chip.onRemove}
+              className="inline-flex items-center gap-1 rounded-full border border-indigo-200 bg-[#EEF2FF]/75 px-2.5 py-0.5 text-[11px] font-semibold text-[#4338CA] transition-colors hover:bg-indigo-100"
+            >
+              <span className="max-w-[180px] truncate">{chip.label}</span>
+              <X className="h-3 w-3 shrink-0" aria-hidden="true" />
+            </button>
+          ))}
+        </div>
 
         {hasActiveFilters && (
           <button
             type="button"
             onClick={onClearFilters}
-            className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium text-[#4F46E5] transition-colors hover:bg-[#EEF2FF]"
+            className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-[#4F46E5] transition-colors hover:bg-[#EEF2FF]"
           >
-            <X className="h-3.5 w-3.5" />
+            <X className="h-3.5 w-3.5" aria-hidden="true" />
             Clear filters
           </button>
         )}
       </div>
-    </div>
+    </section>
   );
 };

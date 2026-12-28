@@ -1,22 +1,20 @@
-import {
-  AlertCircle,
-  Calendar,
-  Check,
-  ClipboardList,
-  Eye,
-  Pencil,
-  Plus,
-  RefreshCw,
-  SearchX,
-  Trash2,
-} from 'lucide-react';
+import { Calendar, Check, Eye, Pencil, Trash2 } from 'lucide-react';
 import { formatDisplayDate, getRelativeDueLabel, isTaskOverdue } from '../../utils/dateUtils.js';
 import { PriorityBadge, StatusBadge } from '../common/TaskBadges.jsx';
+import { EmptyState } from '../ui/EmptyState.jsx';
+import { IconButton } from '../ui/IconButton.jsx';
+import { TaskListSkeleton } from '../ui/Skeleton.jsx';
 
 const DUE_TONE_CLASSES = {
-  overdue: 'bg-red-50 text-[#DC2626] ring-1 ring-red-200',
-  today: 'bg-[#EEF2FF] text-[#4F46E5] ring-1 ring-indigo-200',
-  soon: 'bg-amber-50 text-[#D97706] ring-1 ring-amber-200',
+  overdue: 'bg-rose-50 text-rose-700 ring-1 ring-rose-200/90',
+  today: 'bg-[#EEF2FF] text-[#4338CA] ring-1 ring-indigo-200/90',
+  soon: 'bg-amber-50 text-amber-800 ring-1 ring-amber-200/90',
+};
+
+const PRIORITY_ACCENT_BAR = {
+  high: 'bg-rose-500',
+  medium: 'bg-amber-400',
+  low: 'bg-teal-500',
 };
 
 const CompleteToggle = ({ task, isToggling, onToggle }) => {
@@ -34,10 +32,10 @@ const CompleteToggle = ({ task, isToggling, onToggle }) => {
       aria-label={
         isCompleted ? `Mark "${task.title}" as To Do` : `Mark "${task.title}" as Completed`
       }
-      className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-all disabled:opacity-50 ${
+      className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-all duration-150 active:scale-90 disabled:opacity-50 ${
         isCompleted
           ? 'border-[#16A34A] bg-[#16A34A] text-white shadow-sm'
-          : 'border-slate-300 bg-white text-transparent hover:border-[#4F46E5] hover:bg-[#EEF2FF]/60 hover:text-[#4F46E5]'
+          : 'border-[#D0D5DD] bg-white text-transparent hover:border-[#4F46E5] hover:bg-[#EEF2FF] hover:text-[#4F46E5]'
       }`}
     >
       <Check className="h-3 w-3 stroke-[2.75]" aria-hidden="true" />
@@ -61,89 +59,42 @@ export const TaskList = ({
   onDeleteTask,
 }) => {
   if (isLoading) {
-    return (
-      <div className="overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-sm">
-        <div className="divide-y divide-[#E2E8F0]">
-          {Array.from({ length: 5 }).map((_, index) => (
-            <div key={index} className="flex animate-pulse items-center justify-between gap-4 p-4">
-              <div className="flex items-center gap-3">
-                <div className="h-5 w-5 rounded-full bg-slate-200" />
-                <div className="space-y-2">
-                  <div className="h-4 w-48 rounded bg-slate-200" />
-                  <div className="h-3 w-72 max-w-full rounded bg-slate-100" />
-                </div>
-              </div>
-              <div className="hidden gap-3 sm:flex">
-                <div className="h-6 w-20 rounded-full bg-slate-200" />
-                <div className="h-6 w-16 rounded-md bg-slate-200" />
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    );
+    return <TaskListSkeleton viewMode={viewMode} />;
   }
 
   if (error) {
     return (
-      <div className="flex flex-col items-center justify-center rounded-2xl border border-red-200 bg-white px-6 py-12 text-center shadow-sm">
-        <div className="flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-[#DC2626]">
-          <AlertCircle className="h-6 w-6" />
-        </div>
-        <h3 className="mt-4 text-base font-semibold text-[#0F172A]">Unable to load tasks</h3>
-        <p className="mt-1 max-w-sm text-sm text-[#64748B]">{error}</p>
-        <button
-          type="button"
-          onClick={onRetry}
-          className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#4F46E5] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#4338CA]"
-        >
-          <RefreshCw className="h-4 w-4" />
-          Retry
-        </button>
-      </div>
+      <EmptyState
+        variant="error"
+        title="Unable to load your tasks"
+        description={error}
+        actionLabel="Retry"
+        onAction={onRetry}
+      />
     );
   }
 
   if (tasks.length === 0) {
     if (hasActiveFilters) {
       return (
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-[#E2E8F0] bg-white px-6 py-14 text-center shadow-sm">
-          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-[#64748B]">
-            <SearchX className="h-6 w-6" />
-          </div>
-          <h3 className="mt-4 text-base font-semibold text-[#0F172A]">No matching tasks</h3>
-          <p className="mt-1 max-w-sm text-sm text-[#64748B]">
-            Try changing your search or filters.
-          </p>
-          <button
-            type="button"
-            onClick={onClearFilters}
-            className="mt-5 rounded-xl border border-[#E2E8F0] bg-white px-4 py-2 text-sm font-medium text-[#0F172A] transition-colors hover:bg-[#F8FAFC]"
-          >
-            Clear filters
-          </button>
-        </div>
+        <EmptyState
+          variant="no-results"
+          title="No tasks match your filters"
+          description="Try another search or adjust your filters."
+          actionLabel="Clear filters"
+          onAction={onClearFilters}
+        />
       );
     }
 
     return (
-      <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center shadow-sm">
-        <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#EEF2FF] text-[#4F46E5] ring-1 ring-indigo-200/70">
-          <ClipboardList className="h-7 w-7" />
-        </div>
-        <h3 className="mt-4 text-base font-semibold text-[#0F172A]">No tasks yet</h3>
-        <p className="mt-1 max-w-sm text-sm text-[#64748B]">
-          Create your first task to get started.
-        </p>
-        <button
-          type="button"
-          onClick={onCreateTask}
-          className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#4F46E5] px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-[#4338CA]"
-        >
-          <Plus className="h-4 w-4" />
-          Create task
-        </button>
-      </div>
+      <EmptyState
+        variant="no-tasks"
+        title="Ready for your first task?"
+        description="Add a task, set a priority, and start tracking your progress."
+        actionLabel="Create your first task"
+        onAction={onCreateTask}
+      />
     );
   }
 
@@ -151,18 +102,18 @@ export const TaskList = ({
     <>
       {/* Desktop Table View (1024px+ when viewMode === 'table') */}
       {viewMode === 'table' && (
-        <div className="hidden overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-[0_4px_16px_-4px_rgba(15,23,42,0.06)] lg:block">
+        <div className="hidden overflow-hidden rounded-[18px] border border-[#E4E7EC] bg-white shadow-tv-card lg:block">
           <table className="w-full table-fixed border-collapse text-left">
             <thead>
-              <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
-                <th className="w-[43%] px-5 py-3.5">Task</th>
+              <tr className="border-b border-[#E4E7EC] bg-[#F9FAFB] text-[12px] font-semibold uppercase tracking-[0.06em] text-[#667085]">
+                <th className="w-[44%] px-5 py-3.5">Task</th>
                 <th className="w-[14%] px-3 py-3.5">Status</th>
                 <th className="w-[11%] px-3 py-3.5">Priority</th>
                 <th className="w-[19%] px-3 py-3.5">Due Date</th>
-                <th className="w-[13%] px-5 py-3.5 text-right">Actions</th>
+                <th className="w-[12%] px-5 py-3.5 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E2E8F0]">
+            <tbody className="divide-y divide-[#F2F4F7]">
               {tasks.map((task) => {
                 const overdue = isTaskOverdue(task.dueDate, task.status);
                 const isCompleted = task.status === 'completed';
@@ -171,10 +122,10 @@ export const TaskList = ({
                 return (
                   <tr
                     key={task._id}
-                    className="group transition-colors hover:bg-slate-50/90"
+                    className="group transition-colors duration-150 hover:bg-[#F7F8FC]/90"
                   >
-                    <td className="px-5 py-3.5 align-middle">
-                      <div className="flex items-start gap-3">
+                    <td className="px-5 py-4 align-middle">
+                      <div className="flex items-start gap-3.5">
                         <CompleteToggle
                           task={task}
                           isToggling={togglingTaskId === task._id}
@@ -186,38 +137,42 @@ export const TaskList = ({
                           className="block min-w-0 flex-1 text-left"
                         >
                           <p
-                            className={`truncate text-sm font-medium transition-colors ${
+                            className={`line-clamp-1 tv-wrap-anywhere text-[15px] font-semibold transition-colors ${
                               isCompleted
-                                ? 'text-[#64748B] line-through'
-                                : 'text-[#0F172A] group-hover:text-[#4F46E5]'
+                                ? 'text-[#667085] line-through decoration-slate-400/80'
+                                : 'text-[#101828] group-hover:text-[#4F46E5]'
                             }`}
                           >
                             {task.title}
                           </p>
                           {task.description && (
-                            <p className="mt-0.5 truncate text-xs text-[#64748B]">
+                            <p className="mt-0.5 line-clamp-1 tv-wrap-anywhere text-[13px] text-[#667085]">
                               {task.description}
                             </p>
                           )}
                         </button>
                       </div>
                     </td>
-                    <td className="whitespace-nowrap px-3 py-3.5 align-middle">
+                    <td className="whitespace-nowrap px-3 py-4 align-middle">
                       <StatusBadge status={task.status} />
                     </td>
-                    <td className="whitespace-nowrap px-3 py-3.5 align-middle">
+                    <td className="whitespace-nowrap px-3 py-4 align-middle">
                       <PriorityBadge priority={task.priority} />
                     </td>
-                    <td className="whitespace-nowrap px-3 py-3.5 align-middle">
-                      <div className="flex items-center gap-2 text-xs font-medium">
+                    <td className="whitespace-nowrap px-3 py-4 align-middle">
+                      <div className="flex flex-wrap items-center gap-1.5 text-[13px] font-medium">
                         <span
-                          className={`inline-flex items-center gap-1.5 ${
-                            overdue ? 'text-[#DC2626]' : 'text-[#334155]'
+                          className={`inline-flex items-center gap-1.5 tabular-nums ${
+                            overdue
+                              ? 'font-semibold text-[#DC2626]'
+                              : isCompleted
+                                ? 'text-[#667085]'
+                                : 'text-[#475467]'
                           }`}
                         >
                           <Calendar
                             className={`h-3.5 w-3.5 shrink-0 ${
-                              overdue ? 'text-[#DC2626]' : 'text-[#64748B]'
+                              overdue ? 'text-[#DC2626]' : 'text-[#667085]'
                             }`}
                             aria-hidden="true"
                           />
@@ -225,7 +180,7 @@ export const TaskList = ({
                         </span>
                         {dueChip && (
                           <span
-                            className={`rounded-md px-1.5 py-0.5 text-[10px] font-semibold ${
+                            className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
                               DUE_TONE_CLASSES[dueChip.tone]
                             }`}
                           >
@@ -234,35 +189,28 @@ export const TaskList = ({
                         )}
                       </div>
                     </td>
-                    <td className="whitespace-nowrap px-5 py-3.5 text-right align-middle">
-                      <div className="inline-flex items-center justify-end gap-1">
-                        <button
-                          type="button"
+                    <td className="whitespace-nowrap px-5 py-4 text-right align-middle">
+                      <div className="inline-flex items-center justify-end gap-0.5">
+                        <IconButton
+                          label={`View ${task.title}`}
                           onClick={() => onViewTask(task)}
-                          title="View details"
-                          aria-label={`View ${task.title}`}
-                          className="rounded-lg p-1.5 text-[#64748B] transition-colors hover:bg-slate-100 hover:text-[#0F172A]"
                         >
-                          <Eye className="h-4 w-4" />
-                        </button>
-                        <button
-                          type="button"
+                          <Eye className="h-4 w-4" aria-hidden="true" />
+                        </IconButton>
+                        <IconButton
+                          label={`Edit ${task.title}`}
+                          tone="primary"
                           onClick={() => onEditTask(task)}
-                          title="Edit task"
-                          aria-label={`Edit ${task.title}`}
-                          className="rounded-lg p-1.5 text-[#64748B] transition-colors hover:bg-[#EEF2FF] hover:text-[#4F46E5]"
                         >
-                          <Pencil className="h-4 w-4" />
-                        </button>
-                        <button
-                          type="button"
+                          <Pencil className="h-4 w-4" aria-hidden="true" />
+                        </IconButton>
+                        <IconButton
+                          label={`Delete ${task.title}`}
+                          tone="danger"
                           onClick={() => onDeleteTask(task)}
-                          title="Delete task"
-                          aria-label={`Delete ${task.title}`}
-                          className="rounded-lg p-1.5 text-[#64748B] transition-colors hover:bg-red-50 hover:text-[#DC2626]"
                         >
-                          <Trash2 className="h-4 w-4" />
-                        </button>
+                          <Trash2 className="h-4 w-4" aria-hidden="true" />
+                        </IconButton>
                       </div>
                     </td>
                   </tr>
@@ -273,9 +221,9 @@ export const TaskList = ({
         </div>
       )}
 
-      {/* Card / Grid View (Always on <1024px, or on Desktop when viewMode === 'grid') */}
+      {/* Card / Grid View (Always on <1024px, or Desktop when viewMode === 'grid') */}
       <div
-        className={`grid grid-cols-1 gap-3 sm:grid-cols-2 ${
+        className={`grid grid-cols-1 gap-3.5 sm:grid-cols-2 ${
           viewMode === 'grid' ? 'lg:grid-cols-3' : 'lg:hidden'
         }`}
       >
@@ -283,14 +231,23 @@ export const TaskList = ({
           const overdue = isTaskOverdue(task.dueDate, task.status);
           const isCompleted = task.status === 'completed';
           const dueChip = getRelativeDueLabel(task.dueDate, task.status);
+          const accentBar = isCompleted
+            ? 'bg-emerald-500'
+            : PRIORITY_ACCENT_BAR[task.priority] || 'bg-amber-400';
 
           return (
-            <div
+            <article
               key={task._id}
-              className="flex flex-col justify-between rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-[0_4px_16px_-4px_rgba(15,23,42,0.06)] transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-[0_10px_24px_-6px_rgba(15,23,42,0.1)]"
+              className="group relative flex flex-col justify-between overflow-hidden rounded-[18px] border border-[#E4E7EC] bg-white p-4 shadow-tv-card transition-all duration-200 hover:-translate-y-0.5 hover:border-[#D0D5DD] hover:shadow-tv-elevated sm:p-5"
             >
+              {/* Subtle semantic top edge bar */}
+              <span
+                aria-hidden="true"
+                className={`absolute inset-x-0 top-0 h-1 ${accentBar} opacity-80`}
+              />
+
               <div>
-                <div className="flex items-start gap-2.5">
+                <div className="flex items-start gap-3">
                   <CompleteToggle
                     task={task}
                     isToggling={togglingTaskId === task._id}
@@ -302,14 +259,16 @@ export const TaskList = ({
                     className="block min-w-0 flex-1 text-left"
                   >
                     <h3
-                      className={`line-clamp-2 break-words text-sm font-semibold leading-snug ${
-                        isCompleted ? 'text-[#64748B] line-through' : 'text-[#0F172A]'
+                      className={`line-clamp-2 tv-wrap-anywhere text-[15px] font-semibold leading-snug transition-colors ${
+                        isCompleted
+                          ? 'text-[#667085] line-through decoration-slate-400/80'
+                          : 'text-[#101828] group-hover:text-[#4F46E5]'
                       }`}
                     >
                       {task.title}
                     </h3>
                     {task.description && (
-                      <p className="mt-1 line-clamp-2 break-words text-xs leading-relaxed text-[#64748B]">
+                      <p className="mt-1.5 line-clamp-2 tv-wrap-anywhere text-[13px] leading-relaxed text-[#667085]">
                         {task.description}
                       </p>
                     )}
@@ -323,16 +282,25 @@ export const TaskList = ({
 
                 <div className="mt-3 flex flex-wrap items-center gap-2 text-xs font-medium">
                   <span
-                    className={`inline-flex items-center gap-1.5 ${
-                      overdue ? 'text-[#DC2626]' : 'text-[#64748B]'
+                    className={`inline-flex items-center gap-1.5 tabular-nums ${
+                      overdue
+                        ? 'font-semibold text-[#DC2626]'
+                        : isCompleted
+                          ? 'text-[#667085]'
+                          : 'text-[#475467]'
                     }`}
                   >
-                    <Calendar className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <Calendar
+                      className={`h-3.5 w-3.5 shrink-0 ${
+                        overdue ? 'text-[#DC2626]' : 'text-[#667085]'
+                      }`}
+                      aria-hidden="true"
+                    />
                     <span>{formatDisplayDate(task.dueDate)}</span>
                   </span>
                   {dueChip && (
                     <span
-                      className={`rounded-md px-1.5 py-0.5 text-[10px] font-semibold ${
+                      className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
                         DUE_TONE_CLASSES[dueChip.tone]
                       }`}
                     >
@@ -342,33 +310,33 @@ export const TaskList = ({
                 </div>
               </div>
 
-              <div className="mt-3.5 flex items-center justify-end gap-2 border-t border-[#E2E8F0] pt-3">
+              <div className="mt-4 flex flex-wrap items-center justify-end gap-2 border-t border-[#F2F4F7] pt-3">
                 <button
                   type="button"
                   onClick={() => onViewTask(task)}
-                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[#E2E8F0] px-3 py-1.5 text-xs font-medium text-[#0F172A] transition-colors hover:bg-[#F8FAFC]"
+                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-[10px] border border-[#E4E7EC] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#101828] transition-colors hover:bg-[#F7F8FC]"
                 >
-                  <Eye className="h-3.5 w-3.5" />
+                  <Eye className="h-3.5 w-3.5 text-[#667085]" aria-hidden="true" />
                   View
                 </button>
                 <button
                   type="button"
                   onClick={() => onEditTask(task)}
-                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[#E2E8F0] px-3 py-1.5 text-xs font-medium text-[#4F46E5] transition-colors hover:bg-[#EEF2FF]"
+                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-[10px] border border-[#E4E7EC] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#4F46E5] transition-colors hover:border-indigo-200 hover:bg-[#EEF2FF]"
                 >
-                  <Pencil className="h-3.5 w-3.5" />
+                  <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
                   Edit
                 </button>
                 <button
                   type="button"
                   onClick={() => onDeleteTask(task)}
-                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-red-200 px-3 py-1.5 text-xs font-medium text-[#DC2626] transition-colors hover:bg-red-50"
+                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-[10px] border border-rose-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-[#DC2626] transition-colors hover:bg-rose-50"
                 >
-                  <Trash2 className="h-3.5 w-3.5" />
+                  <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                   Delete
                 </button>
               </div>
-            </div>
+            </article>
           );
         })}
       </div>

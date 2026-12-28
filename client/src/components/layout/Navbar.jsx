@@ -51,8 +51,8 @@ export const Navbar = () => {
   const initials = getUserInitials(user?.name);
 
   return (
-    <header className="sticky top-0 z-30 border-b border-[#E2E8F0] bg-white">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-30 border-b border-[#E4E7EC] bg-white/95 backdrop-blur-md">
+      <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between px-4 sm:px-6 lg:px-8">
         <BrandLogo />
 
         <div className="relative" ref={menuRef}>
@@ -61,33 +61,46 @@ export const Navbar = () => {
             onClick={() => setMenuOpen((prev) => !prev)}
             aria-expanded={menuOpen}
             aria-haspopup="menu"
-            className="flex items-center gap-2.5 rounded-lg border border-transparent px-2 py-1.5 text-sm font-medium text-[#0F172A] transition-colors hover:border-[#E2E8F0] hover:bg-[#F8FAFC]"
+            aria-label="Account menu"
+            className="flex items-center gap-2.5 rounded-xl border border-transparent px-2 py-1.5 text-sm font-medium text-[#101828] transition-all duration-150 hover:border-[#E4E7EC] hover:bg-[#F7F8FC]"
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-indigo-50 text-xs font-semibold text-[#4F46E5] ring-1 ring-indigo-200">
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-[#EEF2FF] to-[#E0E7FF] text-xs font-bold text-[#4338CA] ring-1 ring-indigo-200/80">
               {initials}
             </span>
-            <span className="hidden max-w-[140px] truncate sm:inline">{user?.name}</span>
-            <ChevronDown className="h-4 w-4 text-[#64748B]" />
+            <span className="hidden max-w-[160px] truncate font-medium text-[#101828] sm:inline">
+              {user?.name}
+            </span>
+            <ChevronDown
+              className={`h-4 w-4 text-[#667085] transition-transform duration-150 ${
+                menuOpen ? 'rotate-180' : ''
+              }`}
+              aria-hidden="true"
+            />
           </button>
 
           {menuOpen && (
             <div
               role="menu"
-              className="absolute right-0 mt-2 w-56 rounded-xl border border-[#E2E8F0] bg-white p-1.5 shadow-lg"
+              className="tv-dropdown-enter absolute right-0 mt-2 w-60 rounded-2xl border border-[#E4E7EC] bg-white p-1.5 shadow-tv-elevated"
             >
-              <div className="border-b border-[#E2E8F0] px-3 py-2">
-                <p className="truncate text-sm font-medium text-[#0F172A]">{user?.name}</p>
-                <p className="truncate text-xs text-[#64748B]">{user?.email}</p>
+              <div className="flex items-center gap-2.5 border-b border-[#F2F4F7] px-3 py-2.5">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#EEF2FF] to-[#E0E7FF] text-xs font-bold text-[#4338CA] ring-1 ring-indigo-200/80">
+                  {initials}
+                </span>
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-semibold text-[#101828]">{user?.name}</p>
+                  <p className="truncate text-xs text-[#667085]">{user?.email}</p>
+                </div>
               </div>
               <button
                 type="button"
                 role="menuitem"
                 disabled={isLoggingOut}
                 onClick={handleLogout}
-                className="mt-1 flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-medium text-[#DC2626] transition-colors hover:bg-red-50 disabled:opacity-50"
+                className="mt-1 flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm font-medium text-[#DC2626] transition-colors hover:bg-rose-50 disabled:opacity-50"
               >
-                <LogOut className="h-4 w-4" />
-                {isLoggingOut ? 'Signing out...' : 'Sign out'}
+                <LogOut className="h-4 w-4" aria-hidden="true" />
+                <span>{isLoggingOut ? 'Signing out...' : 'Sign out'}</span>
               </button>
             </div>
           )}

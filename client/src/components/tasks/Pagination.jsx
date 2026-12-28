@@ -30,12 +30,12 @@ export const Pagination = ({ page, limit, totalPages, totalItems, onPageChange }
   return (
     <nav
       aria-label="Pagination"
-      className="flex flex-col items-center justify-between gap-3 rounded-xl border border-[#E2E8F0] bg-white px-4 py-3 shadow-sm sm:flex-row"
+      className="flex flex-col items-center justify-between gap-3 rounded-2xl border border-[#E4E7EC] bg-white px-4 py-3 shadow-tv-xs sm:flex-row"
     >
-      <p className="text-xs font-medium text-[#64748B]">
-        Showing <span className="text-[#0F172A]">{startItem}</span>&ndash;
-        <span className="text-[#0F172A]">{endItem}</span> of{' '}
-        <span className="text-[#0F172A]">{totalItems}</span>{' '}
+      <p className="text-xs font-medium text-[#667085] tabular-nums">
+        Showing <span className="font-semibold text-[#101828]">{startItem}</span>&ndash;
+        <span className="font-semibold text-[#101828]">{endItem}</span> of{' '}
+        <span className="font-semibold text-[#101828]">{totalItems}</span>{' '}
         {totalItems === 1 ? 'task' : 'tasks'}
       </p>
 
@@ -44,16 +44,16 @@ export const Pagination = ({ page, limit, totalPages, totalItems, onPageChange }
           type="button"
           disabled={page <= 1}
           onClick={() => onPageChange(page - 1)}
-          className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-1.5 text-xs font-medium text-[#0F172A] transition-colors hover:bg-[#F8FAFC] disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex min-h-[36px] items-center gap-1 rounded-[10px] border border-[#E4E7EC] bg-white px-3 py-1.5 text-xs font-semibold text-[#101828] transition-colors hover:bg-[#F7F8FC] disabled:cursor-not-allowed disabled:opacity-45"
         >
-          <ChevronLeft className="h-4 w-4" />
+          <ChevronLeft className="h-4 w-4" aria-hidden="true" />
           Previous
         </button>
 
         <div className="hidden items-center gap-1 sm:flex">
           {pageNumbers.map((item) =>
             typeof item === 'string' ? (
-              <span key={item} className="px-2 text-xs text-[#64748B]">
+              <span key={item} className="px-2 text-xs text-[#667085]">
                 &hellip;
               </span>
             ) : (
@@ -62,10 +62,10 @@ export const Pagination = ({ page, limit, totalPages, totalItems, onPageChange }
                 type="button"
                 onClick={() => onPageChange(item)}
                 aria-current={item === page ? 'page' : undefined}
-                className={`min-h-[36px] min-w-[36px] rounded-lg px-2.5 text-xs font-medium transition-colors ${
+                className={`min-h-[36px] min-w-[36px] rounded-[10px] px-2.5 text-xs font-semibold tabular-nums transition-all duration-150 ${
                   item === page
-                    ? 'bg-[#4F46E5] text-white shadow-sm'
-                    : 'border border-[#E2E8F0] bg-white text-[#334155] hover:bg-[#F8FAFC]'
+                    ? 'bg-gradient-to-r from-[#4F46E5] to-[#4338CA] text-white shadow-sm'
+                    : 'border border-[#E4E7EC] bg-white text-[#475467] hover:bg-[#F7F8FC] hover:text-[#101828]'
                 }`}
               >
                 {item}
@@ -74,7 +74,7 @@ export const Pagination = ({ page, limit, totalPages, totalItems, onPageChange }
           )}
         </div>
 
-        <span className="px-2 text-xs font-medium text-[#64748B] sm:hidden">
+        <span className="px-2 text-xs font-semibold text-[#667085] tabular-nums sm:hidden">
           {page} / {displayTotalPages}
         </span>
 
@@ -82,10 +82,10 @@ export const Pagination = ({ page, limit, totalPages, totalItems, onPageChange }
           type="button"
           disabled={page >= displayTotalPages}
           onClick={() => onPageChange(page + 1)}
-          className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-1.5 text-xs font-medium text-[#0F172A] transition-colors hover:bg-[#F8FAFC] disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex min-h-[36px] items-center gap-1 rounded-[10px] border border-[#E4E7EC] bg-white px-3 py-1.5 text-xs font-semibold text-[#101828] transition-colors hover:bg-[#F7F8FC] disabled:cursor-not-allowed disabled:opacity-45"
         >
           Next
-          <ChevronRight className="h-4 w-4" />
+          <ChevronRight className="h-4 w-4" aria-hidden="true" />
         </button>
       </div>
     </nav>

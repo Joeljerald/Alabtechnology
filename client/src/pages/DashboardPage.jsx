@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Plus } from 'lucide-react';
+import { AlertTriangle, Plus, RefreshCw } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { Navbar } from '../components/layout/Navbar.jsx';
 import { DeleteConfirmModal } from '../components/tasks/DeleteConfirmModal.jsx';
@@ -9,10 +9,12 @@ import { TaskDetailModal } from '../components/tasks/TaskDetailModal.jsx';
 import { TaskFilters } from '../components/tasks/TaskFilters.jsx';
 import { TaskFormModal } from '../components/tasks/TaskFormModal.jsx';
 import { TaskList } from '../components/tasks/TaskList.jsx';
+import { Button } from '../components/ui/Button.jsx';
 import { useAuth } from '../hooks/useAuth.js';
 import { useDebounce } from '../hooks/useDebounce.js';
 import { getApiErrorMessage } from '../services/api.js';
 import { taskService } from '../services/taskService.js';
+import { getContextualGreeting } from '../utils/taskConstants.js';
 
 const PAGE_SIZE = 10;
 
@@ -124,7 +126,7 @@ export const DashboardPage = () => {
     return () => controller.abort();
   }, [debouncedSearch, statusFilter, priorityFilter, sortOrder, page, tasksRevision]);
 
-  // Global keyboard shortcuts: '/' to focus Search (keydown), 'n' for New Task (keyup so 'n' never leaks into modal input)
+  // Global keyboard shortcuts: '/' focuses Search, 'n' opens New Task modal
   useEffect(() => {
     const isTypingTarget = (target) => {
       const tag = target.tagName;
@@ -283,25 +285,25 @@ export const DashboardPage = () => {
   const firstName = user?.name?.split(' ')[0] || 'there';
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC]">
+    <div className="min-h-screen bg-[#F7F8FC]">
       <Navbar />
 
-      <main className="mx-auto max-w-6xl space-y-6 px-4 pt-6 pb-[calc(6rem+env(safe-area-inset-bottom))] sm:px-6 sm:py-8 lg:px-8">
+      <main className="mx-auto max-w-[1280px] space-y-5 px-4 pt-6 pb-[calc(5.5rem+env(safe-area-inset-bottom))] sm:space-y-6 sm:px-6 sm:py-8 lg:px-8">
         {/* Workspace Header */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-[#4F46E5]">
-              Welcome back, {firstName}
+            <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#4F46E5]">
+              {getContextualGreeting()}, {firstName}
             </p>
             <div className="mt-1 flex flex-wrap items-center gap-3">
-              <h1 className="text-2xl font-bold tracking-tight text-[#0F172A] sm:text-3xl">
+              <h1 className="font-display text-[clamp(1.65rem,2.4vw,2.15rem)] font-extrabold leading-tight tracking-[-0.03em] text-[#101828]">
                 My Tasks
               </h1>
-              {!summaryError && summary.total > 0 && (
-                <div className="inline-flex items-center gap-2 rounded-full border border-[#E2E8F0] bg-white px-3 py-1 text-xs font-medium text-[#334155] shadow-sm">
-                  <span className="h-1.5 w-12 overflow-hidden rounded-full bg-slate-200">
+              {!isSummaryLoading && !summaryError && summary.total > 0 && (
+                <div className="inline-flex items-center gap-2 rounded-full border border-[#E4E7EC] bg-white px-3 py-1 text-xs font-semibold text-[#475467] shadow-tv-xs">
+                  <span className="h-1.5 w-12 overflow-hidden rounded-full bg-[#E4E7EC]">
                     <span
-                      className="block h-full rounded-full bg-[#16A34A] transition-all duration-300"
+                      className="block h-full rounded-full bg-emerald-600 transition-all duration-300"
                       style={{ width: `${completionPercent}%` }}
                     />
                   </span>
@@ -311,40 +313,40 @@ export const DashboardPage = () => {
                 </div>
               )}
             </div>
-            <p className="mt-1 text-sm text-[#64748B]">
-              Manage your tasks and keep track of your progress.
+            <p className="mt-1 text-[14px] text-[#475467]">
+              Prioritize deadlines, update status, and keep your work moving.
             </p>
           </div>
 
-          <button
-            type="button"
+          <Button
             onClick={handleOpenCreateModal}
-            className="inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-xl bg-[#4F46E5] px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-all hover:bg-[#4338CA] hover:shadow sm:w-auto"
+            className="w-full sm:w-auto"
           >
-            <Plus className="h-4 w-4" />
+            <Plus className="h-4 w-4" aria-hidden="true" />
             <span>New Task</span>
             <kbd
               aria-hidden="true"
-              className="hidden rounded bg-indigo-500/50 px-1.5 py-0.5 font-sans text-[10px] font-semibold text-indigo-100 sm:inline-block"
+              className="hidden rounded bg-white/15 px-1.5 py-0.5 font-sans text-[10px] font-semibold text-indigo-100 sm:inline-block"
             >
               N
             </kbd>
-          </button>
+          </Button>
         </div>
 
+        {/* Summary Overview or Clean Error Recovery */}
         {summaryError ? (
           <div
             role="alert"
-            className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50/90 p-4 text-sm text-amber-950 shadow-tv-xs"
           >
-            <span>Task summary unavailable. {summaryError}</span>
-            <button
-              type="button"
-              className="rounded-xl border border-amber-300 bg-white px-4 py-2 text-xs font-medium text-amber-950 transition-colors hover:bg-amber-100/50"
-              onClick={refreshSummary}
-            >
-              Retry summary
-            </button>
+            <div className="flex items-center gap-2.5">
+              <AlertTriangle className="h-5 w-5 shrink-0 text-amber-700" aria-hidden="true" />
+              <span className="font-medium">Task summary unavailable. {summaryError}</span>
+            </div>
+            <Button variant="secondary" size="sm" onClick={refreshSummary}>
+              <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Retry summary</span>
+            </Button>
           </div>
         ) : (
           <SummaryCards
@@ -361,7 +363,6 @@ export const DashboardPage = () => {
           priority={priorityFilter}
           sort={sortOrder}
           viewMode={viewMode}
-          summary={summaryError ? null : summary}
           totalItems={isTasksLoading || tasksError ? null : pagination.totalItems}
           searchInputRef={searchInputRef}
           onSearchChange={handleSearchChange}
@@ -430,14 +431,14 @@ export const DashboardPage = () => {
         onConfirm={handleConfirmDelete}
       />
 
-      {/* Mobile Floating Action Button */}
+      {/* Mobile Quick-Create Floating Action Button */}
       <button
         type="button"
         onClick={handleOpenCreateModal}
         aria-label="Create new task"
-        className="fixed bottom-[calc(1.25rem+env(safe-area-inset-bottom))] right-5 z-30 inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#4F46E5] text-white shadow-[0_8px_20px_-4px_rgba(79,70,229,0.55)] transition-transform hover:scale-105 hover:bg-[#4338CA] active:scale-95 sm:hidden"
+        className="fixed bottom-[calc(1.25rem+env(safe-area-inset-bottom))] right-5 z-30 inline-flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-[#4F46E5] to-[#4338CA] text-white shadow-[0_10px_24px_-4px_rgba(79,70,229,0.55)] transition-transform duration-150 hover:scale-105 active:scale-95 sm:hidden"
       >
-        <Plus className="h-5 w-5" />
+        <Plus className="h-5 w-5" aria-hidden="true" />
       </button>
     </div>
   );
