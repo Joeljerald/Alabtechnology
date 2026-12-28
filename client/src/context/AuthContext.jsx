@@ -11,7 +11,9 @@ export const AuthProvider = ({ children }) => {
   useEffect(() => {
     registerUnauthorizedHandler(() => {
       setUser(null);
-      toast.error('Your session expired. Please sign in again.');
+      toast.error('Your session expired. Please sign in again.', {
+        id: 'session-expired',
+      });
     });
   }, []);
 

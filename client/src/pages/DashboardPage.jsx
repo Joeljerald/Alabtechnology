@@ -56,7 +56,9 @@ export const DashboardPage = () => {
       setSummary(data);
     } catch (error) {
       if (error.name !== 'CanceledError' && error.code !== 'ERR_CANCELED') {
-        toast.error(getApiErrorMessage(error, 'Failed to load task summary.'));
+        toast.error(getApiErrorMessage(error, 'Failed to load task summary.'), {
+          id: 'summary-error',
+        });
       }
     } finally {
       setIsSummaryLoading(false);
