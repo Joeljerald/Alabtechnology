@@ -285,7 +285,7 @@ export const DashboardPage = () => {
     <div className="min-h-screen bg-[#F8FAFC]">
       <Navbar />
 
-      <main className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+      <main className="mx-auto max-w-6xl space-y-6 px-4 pb-24 pt-6 sm:px-6 sm:py-8 lg:px-8">
         {/* Workspace Header */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>

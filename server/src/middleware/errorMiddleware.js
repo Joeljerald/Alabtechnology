@@ -6,11 +6,17 @@ export const notFoundHandler = (req, _res, next) => {
 };
 
 export const errorHandler = (err, _req, res, _next) => {
-  let statusCode = err.statusCode || 500;
+  let statusCode = err.statusCode || err.status || 500;
   let message = err.message || 'Internal server error';
   let errors = err.errors || null;
 
-  if (err.code === 11000) {
+  if (err.type === 'entity.parse.failed') {
+    statusCode = 400;
+    message = 'Invalid JSON payload';
+  } else if (err.type === 'entity.too.large') {
+    statusCode = 413;
+    message = 'Request payload too large';
+  } else if (err.code === 11000) {
     statusCode = 409;
     const field = Object.keys(err.keyPattern || {})[0] || 'field';
     message = field === 'email'

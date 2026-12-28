@@ -45,3 +45,9 @@
   animation-play-state: paused;
   transform: translateY(-6px);
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float-card {
+    animation: none;
+  }
+}
