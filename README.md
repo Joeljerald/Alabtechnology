@@ -160,8 +160,10 @@ Register a new sample account directly from the UI to begin creating and managin
 | `NODE_ENV` | No | `development` | Runtime mode (`development`, `production`, `test`) |
 | `MONGO_URI` | Yes (for `dev`) | `mongodb://127.0.0.1:27017/taskora` | MongoDB connection string |
 | `JWT_SECRET` | Yes (development and production) | *(generated locally)* | Secret key used to sign and verify JWT cookies |
-| `JWT_EXPIRES_IN` | No | `1d` | JWT token lifetime |
+| `JWT_EXPIRES_IN` | No | `1d` | Shared lifetime of the JWT and sign-in cookie |
 | `CLIENT_URL` | No | `http://localhost:5173` | Allowed frontend origin for CORS and `Origin` checks |
+
+Set `JWT_EXPIRES_IN` to a positive whole number of seconds or add a unit (`s`, `m`, `h`, `d`, `w`). For example, `3600`, `60m`, and `1h` all give a one-hour session. Omit the variable to use one day. Blank, zero, negative, or unsupported values stop startup with a configuration error.
 
 ### Frontend (`client/.env.example`)
 
@@ -398,12 +400,13 @@ Backend integration tests run against an isolated `mongodb-memory-server` instan
 
 | Test Area | File | Tests | Coverage Highlights |
 | :--- | :--- | :---: | :--- |
-| **Authentication** | `server/tests/auth.test.js` | 11 | Registration, duplicate/case-insensitive email, input validation, login, wrong/unknown credentials, expired JWT, unauthenticated blocks, logout |
+| **Authentication** | `server/tests/auth.test.js` | 12 | Registration, duplicate email, validation, login, expired and missing sessions, logout, and matching JWT and cookie lifetimes |
+| **Session configuration** | `server/tests/auth.test.js` | 2 | Duration units, default lifetime and invalid values |
 | **Tasks** | `server/tests/tasks.test.js` | 21 | Task CRUD, defaults, boundary lengths, leap-year/invalid dates, regex-escaped search, combined filters, sorting, pagination bounds, aggregation counts, User A/B isolation |
-| **Total** | | **32** | |
+| **Total** | | **35** | |
 
 ```bash
-npm test       # Run backend integration tests (Vitest + Supertest)
+npm test       # Run backend tests (Vitest + Supertest)
 npm run lint   # Run frontend ESLint
 npm run build  # Build frontend production bundle (client/dist)
 ```
@@ -454,7 +457,7 @@ npm run build  # Build frontend production bundle (client/dist)
 | `npm --prefix client ci` | Root | Install frontend dependencies from lockfile |
 | `npm run dev` | Root | Run backend and frontend concurrently with persistent MongoDB |
 | `npm run dev:memory` | Root | Run backend and frontend concurrently with temporary in-memory MongoDB |
-| `npm test` | Root | Run Vitest + Supertest integration suite |
+| `npm test` | Root | Run backend unit and integration tests |
 | `npm run lint` | Root | Run ESLint across frontend source files |
 | `npm run build` | Root | Build production frontend bundle in `client/dist/` |
 | `npm --prefix server run seed -- --email=reviewer@example.com` | Root | Insert 15 sample tasks for an existing user in persistent MongoDB |

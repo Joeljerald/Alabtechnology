@@ -2,8 +2,7 @@ import jwt from 'jsonwebtoken';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import app from '../src/app.js';
-import { env } from '../src/config/env.js';
-import { getAuthCookieOptions, parseDurationToMs } from '../src/utils/tokenUtils.js';
+import { env, parseSessionSeconds } from '../src/config/env.js';
 import { clearTestDatabase, setupTestDatabase, teardownTestDatabase } from './setup.js';
 
 describe('Authentication', () => {
@@ -128,13 +127,32 @@ describe('Authentication', () => {
       expect((await agent.get('/api/tasks')).status).toBe(401);
     });
 
-    it('should align auth cookie maxAge with JWT_EXPIRES_IN duration strings', () => {
-      expect(parseDurationToMs('1d')).toBe(24 * 60 * 60 * 1000);
-      expect(parseDurationToMs('7d')).toBe(7 * 24 * 60 * 60 * 1000);
-      expect(parseDurationToMs('12h')).toBe(12 * 60 * 60 * 1000);
-      expect(parseDurationToMs('30m')).toBe(30 * 60 * 1000);
-      expect(parseDurationToMs('3600')).toBe(3600 * 1000);
-      expect(getAuthCookieOptions().maxAge).toBe(parseDurationToMs(env.jwtExpiresIn));
+    it('uses the same 3600-second lifetime for the signed JWT and the response cookie', async () => {
+      const res = await request(app).post('/api/auth/register').send(validUser).expect(201);
+      const cookie = res.headers['set-cookie'][0];
+      const token = cookie.match(/^token=([^;]+)/)[1];
+      const { exp, iat } = jwt.verify(token, env.jwtSecret);
+      expect(exp - iat).toBe(3600);
+      expect(cookie).toContain('Max-Age=3600;');
     });
+  });
+});
+
+describe('Session duration configuration', () => {
+  it('defaults to one day and accepts seconds or explicit units', () => {
+    expect(parseSessionSeconds()).toBe(86400);
+    expect(parseSessionSeconds('3600')).toBe(3600);
+    expect(parseSessionSeconds('30s')).toBe(30);
+    expect(parseSessionSeconds('30m')).toBe(1800);
+    expect(parseSessionSeconds('12h')).toBe(43200);
+    expect(parseSessionSeconds('1d')).toBe(86400);
+    expect(parseSessionSeconds('7d')).toBe(604800);
+    expect(parseSessionSeconds('1w')).toBe(604800);
+  });
+
+  it('rejects invalid or out-of-range durations before issuing sessions', () => {
+    for (const value of ['', '0', '-1', '0h', '1.5h', '30ms', 'never', '999999999999w']) {
+      expect(() => parseSessionSeconds(value)).toThrow('Invalid JWT_EXPIRES_IN');
+    }
   });
 });
