@@ -6,9 +6,9 @@ const CARDS = [
     filterValue: '',
     label: 'Total Tasks',
     icon: Layers,
-    cardBg: 'bg-gradient-to-br from-[#EEF2FF] via-[#F5F7FF] to-indigo-100/70 border-indigo-200/80',
-    waveFill: 'fill-indigo-200/50',
-    iconBg: 'bg-[#4F46E5] text-white shadow-sm shadow-indigo-500/30',
+    cardBg: 'bg-gradient-to-br from-[#EEF2FF] via-[#E8EEFF] to-[#DBE4FF] border-indigo-200/90 shadow-[0_10px_24px_-6px_rgba(79,70,229,0.18),0_4px_10px_-4px_rgba(15,23,42,0.06)] hover:shadow-[0_18px_34px_-8px_rgba(79,70,229,0.28),0_8px_16px_-6px_rgba(15,23,42,0.08)]',
+    waveFill: 'fill-indigo-300/40',
+    iconBg: 'bg-gradient-to-br from-[#4F46E5] to-[#4338CA] text-white shadow-[0_6px_14px_-2px_rgba(79,70,229,0.48)]',
     labelColor: 'text-[#4338CA]',
     activeRing: 'ring-2 ring-[#4F46E5] border-[#4F46E5]',
   },
@@ -17,9 +17,9 @@ const CARDS = [
     filterValue: 'todo',
     label: 'To Do',
     icon: CircleDashed,
-    cardBg: 'bg-gradient-to-br from-sky-50 via-blue-50/80 to-blue-100/60 border-blue-200/80',
-    waveFill: 'fill-blue-200/50',
-    iconBg: 'bg-blue-600 text-white shadow-sm shadow-blue-500/30',
+    cardBg: 'bg-gradient-to-br from-[#EFF6FF] via-[#E6F0FF] to-[#D8E9FF] border-blue-200/90 shadow-[0_10px_24px_-6px_rgba(37,99,235,0.16),0_4px_10px_-4px_rgba(15,23,42,0.06)] hover:shadow-[0_18px_34px_-8px_rgba(37,99,235,0.26),0_8px_16px_-6px_rgba(15,23,42,0.08)]',
+    waveFill: 'fill-blue-300/40',
+    iconBg: 'bg-gradient-to-br from-blue-500 to-blue-600 text-white shadow-[0_6px_14px_-2px_rgba(37,99,235,0.45)]',
     labelColor: 'text-blue-700',
     activeRing: 'ring-2 ring-blue-600 border-blue-600',
   },
@@ -28,9 +28,9 @@ const CARDS = [
     filterValue: 'in_progress',
     label: 'In Progress',
     icon: Clock,
-    cardBg: 'bg-gradient-to-br from-amber-50 via-orange-50/70 to-amber-100/60 border-amber-200/80',
-    waveFill: 'fill-amber-200/50',
-    iconBg: 'bg-[#D97706] text-white shadow-sm shadow-amber-500/30',
+    cardBg: 'bg-gradient-to-br from-[#FFFBEB] via-[#FEF3C7]/85 to-[#FDE68A]/70 border-amber-200/90 shadow-[0_10px_24px_-6px_rgba(217,119,6,0.16),0_4px_10px_-4px_rgba(15,23,42,0.06)] hover:shadow-[0_18px_34px_-8px_rgba(217,119,6,0.26),0_8px_16px_-6px_rgba(15,23,42,0.08)]',
+    waveFill: 'fill-amber-300/40',
+    iconBg: 'bg-gradient-to-br from-amber-500 to-[#D97706] text-white shadow-[0_6px_14px_-2px_rgba(217,119,6,0.45)]',
     labelColor: 'text-amber-800',
     activeRing: 'ring-2 ring-[#D97706] border-[#D97706]',
   },
@@ -39,9 +39,9 @@ const CARDS = [
     filterValue: 'completed',
     label: 'Completed',
     icon: CheckCircle2,
-    cardBg: 'bg-gradient-to-br from-emerald-50 via-teal-50/70 to-emerald-100/60 border-emerald-200/80',
-    waveFill: 'fill-emerald-200/50',
-    iconBg: 'bg-[#16A34A] text-white shadow-sm shadow-emerald-500/30',
+    cardBg: 'bg-gradient-to-br from-[#ECFDF5] via-[#D1FAE5]/80 to-[#A7F3D0]/65 border-emerald-200/90 shadow-[0_10px_24px_-6px_rgba(22,163,74,0.16),0_4px_10px_-4px_rgba(15,23,42,0.06)] hover:shadow-[0_18px_34px_-8px_rgba(22,163,74,0.26),0_8px_16px_-6px_rgba(15,23,42,0.08)]',
+    waveFill: 'fill-emerald-300/40',
+    iconBg: 'bg-gradient-to-br from-emerald-500 to-[#16A34A] text-white shadow-[0_6px_14px_-2px_rgba(22,163,74,0.45)]',
     labelColor: 'text-emerald-800',
     activeRing: 'ring-2 ring-[#16A34A] border-[#16A34A]',
   },
@@ -114,7 +114,7 @@ export const SummaryCards = ({ summary, activeStatus, onSelectStatus, isLoading 
               type="button"
               onClick={() => onSelectStatus(card.filterValue)}
               aria-pressed={isSelected}
-              className={`group relative flex cursor-pointer flex-col justify-between overflow-hidden rounded-2xl border p-4 text-left shadow-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-md ${
+              className={`group relative flex cursor-pointer flex-col justify-between overflow-hidden rounded-2xl border p-4 text-left transition-all duration-200 hover:-translate-y-1.5 ${
                 card.cardBg
               } ${isSelected ? card.activeRing : ''}`}
             >
@@ -123,7 +123,7 @@ export const SummaryCards = ({ summary, activeStatus, onSelectStatus, isLoading 
                 aria-hidden="true"
                 viewBox="0 0 200 32"
                 preserveAspectRatio="none"
-                className="pointer-events-none absolute inset-x-0 bottom-0 h-6 w-full"
+                className="pointer-events-none absolute inset-x-0 bottom-0 h-8 w-full"
               >
                 <path
                   d="M0,18 C45,6 105,30 200,12 L200,32 L0,32 Z"
