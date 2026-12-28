@@ -6,7 +6,7 @@ const CARDS = [
     filterValue: '',
     label: 'Total Tasks',
     icon: Layers,
-    cardBg: 'bg-gradient-to-br from-[#EEF2FF] via-[#E8EEFF] to-[#DBE4FF] border-indigo-200/90 shadow-[0_10px_24px_-6px_rgba(79,70,229,0.18),0_4px_10px_-4px_rgba(15,23,42,0.06)] hover:shadow-[0_18px_34px_-8px_rgba(79,70,229,0.28),0_8px_16px_-6px_rgba(15,23,42,0.08)]',
+    cardBg: 'bg-gradient-to-br from-[#EEF2FF] via-[#E8EEFF] to-[#DBE4FF] border-white ring-1 ring-indigo-200/80 shadow-[0_14px_28px_-6px_rgba(79,70,229,0.24),0_6px_14px_-4px_rgba(15,23,42,0.1)] hover:shadow-[0_22px_38px_-8px_rgba(79,70,229,0.34),0_10px_20px_-6px_rgba(15,23,42,0.14)]',
     waveFill: 'fill-indigo-300/40',
     iconBg: 'bg-gradient-to-br from-[#4F46E5] to-[#4338CA] text-white shadow-[0_6px_14px_-2px_rgba(79,70,229,0.48)]',
     labelColor: 'text-[#4338CA]',
@@ -17,7 +17,7 @@ const CARDS = [
     filterValue: 'todo',
     label: 'To Do',
     icon: CircleDashed,
-    cardBg: 'bg-gradient-to-br from-[#EFF6FF] via-[#E6F0FF] to-[#D8E9FF] border-blue-200/90 shadow-[0_10px_24px_-6px_rgba(37,99,235,0.16),0_4px_10px_-4px_rgba(15,23,42,0.06)] hover:shadow-[0_18px_34px_-8px_rgba(37,99,235,0.26),0_8px_16px_-6px_rgba(15,23,42,0.08)]',
+    cardBg: 'bg-gradient-to-br from-[#EFF6FF] via-[#E6F0FF] to-[#D8E9FF] border-white ring-1 ring-blue-200/80 shadow-[0_14px_28px_-6px_rgba(37,99,235,0.22),0_6px_14px_-4px_rgba(15,23,42,0.1)] hover:shadow-[0_22px_38px_-8px_rgba(37,99,235,0.32),0_10px_20px_-6px_rgba(15,23,42,0.14)]',
     waveFill: 'fill-blue-300/40',
     iconBg: 'bg-gradient-to-br from-blue-500 to-blue-600 text-white shadow-[0_6px_14px_-2px_rgba(37,99,235,0.45)]',
     labelColor: 'text-blue-700',
@@ -28,7 +28,7 @@ const CARDS = [
     filterValue: 'in_progress',
     label: 'In Progress',
     icon: Clock,
-    cardBg: 'bg-gradient-to-br from-[#FFFBEB] via-[#FEF3C7]/85 to-[#FDE68A]/70 border-amber-200/90 shadow-[0_10px_24px_-6px_rgba(217,119,6,0.16),0_4px_10px_-4px_rgba(15,23,42,0.06)] hover:shadow-[0_18px_34px_-8px_rgba(217,119,6,0.26),0_8px_16px_-6px_rgba(15,23,42,0.08)]',
+    cardBg: 'bg-gradient-to-br from-[#FFFBEB] via-[#FEF3C7]/90 to-[#FDE68A]/75 border-white ring-1 ring-amber-200/80 shadow-[0_14px_28px_-6px_rgba(217,119,6,0.22),0_6px_14px_-4px_rgba(15,23,42,0.1)] hover:shadow-[0_22px_38px_-8px_rgba(217,119,6,0.32),0_10px_20px_-6px_rgba(15,23,42,0.14)]',
     waveFill: 'fill-amber-300/40',
     iconBg: 'bg-gradient-to-br from-amber-500 to-[#D97706] text-white shadow-[0_6px_14px_-2px_rgba(217,119,6,0.45)]',
     labelColor: 'text-amber-800',
@@ -39,7 +39,7 @@ const CARDS = [
     filterValue: 'completed',
     label: 'Completed',
     icon: CheckCircle2,
-    cardBg: 'bg-gradient-to-br from-[#ECFDF5] via-[#D1FAE5]/80 to-[#A7F3D0]/65 border-emerald-200/90 shadow-[0_10px_24px_-6px_rgba(22,163,74,0.16),0_4px_10px_-4px_rgba(15,23,42,0.06)] hover:shadow-[0_18px_34px_-8px_rgba(22,163,74,0.26),0_8px_16px_-6px_rgba(15,23,42,0.08)]',
+    cardBg: 'bg-gradient-to-br from-[#ECFDF5] via-[#D1FAE5]/85 to-[#A7F3D0]/70 border-white ring-1 ring-emerald-200/80 shadow-[0_14px_28px_-6px_rgba(22,163,74,0.22),0_6px_14px_-4px_rgba(15,23,42,0.1)] hover:shadow-[0_22px_38px_-8px_rgba(22,163,74,0.32),0_10px_20px_-6px_rgba(15,23,42,0.14)]',
     waveFill: 'fill-emerald-300/40',
     iconBg: 'bg-gradient-to-br from-emerald-500 to-[#16A34A] text-white shadow-[0_6px_14px_-2px_rgba(22,163,74,0.45)]',
     labelColor: 'text-emerald-800',
@@ -81,7 +81,7 @@ export const SummaryCards = ({ summary, activeStatus, onSelectStatus, isLoading 
   }
 
   return (
-    <section className="rounded-3xl border border-[#E2E8F0] bg-white p-4 shadow-[0_6px_24px_-6px_rgba(15,23,42,0.07)] sm:p-5">
+    <section className="rounded-3xl border border-[#E2E8F0] bg-gradient-to-b from-white to-slate-50/90 p-5 shadow-[0_8px_28px_-8px_rgba(15,23,42,0.08)] sm:p-6">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
           <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#F8FAFC] text-[#4F46E5] ring-1 ring-[#E2E8F0]">
@@ -102,8 +102,8 @@ export const SummaryCards = ({ summary, activeStatus, onSelectStatus, isLoading 
         </span>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-        {CARDS.map((card) => {
+      <div className="grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4">
+        {CARDS.map((card, index) => {
           const Icon = card.icon;
           const isSelected = activeStatus === card.filterValue;
           const count = summary?.[card.key] ?? 0;
@@ -114,7 +114,8 @@ export const SummaryCards = ({ summary, activeStatus, onSelectStatus, isLoading 
               type="button"
               onClick={() => onSelectStatus(card.filterValue)}
               aria-pressed={isSelected}
-              className={`group relative flex cursor-pointer flex-col justify-between overflow-hidden rounded-2xl border p-4 text-left transition-all duration-200 hover:-translate-y-1.5 ${
+              style={{ animationDelay: `${index * 0.35}s` }}
+              className={`animate-float-card group relative flex cursor-pointer flex-col justify-between overflow-hidden rounded-2xl border p-4 text-left transition-shadow duration-200 ${
                 card.cardBg
               } ${isSelected ? card.activeRing : ''}`}
             >
