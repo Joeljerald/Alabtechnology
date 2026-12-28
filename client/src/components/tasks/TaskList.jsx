@@ -151,7 +151,7 @@ export const TaskList = ({
     <>
       {/* Desktop Table View (1024px+ when viewMode === 'table') */}
       {viewMode === 'table' && (
-        <div className="hidden overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-[0_1px_3px_rgba(15,23,42,0.05)] lg:block">
+        <div className="hidden overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-[0_4px_16px_-4px_rgba(15,23,42,0.06)] lg:block">
           <table className="w-full table-fixed border-collapse text-left">
             <thead>
               <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
@@ -287,7 +287,7 @@ export const TaskList = ({
           return (
             <div
               key={task._id}
-              className="flex flex-col justify-between rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-all hover:border-slate-300 hover:shadow-md"
+              className="flex flex-col justify-between rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-[0_4px_16px_-4px_rgba(15,23,42,0.06)] transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-[0_10px_24px_-6px_rgba(15,23,42,0.1)]"
             >
               <div>
                 <div className="flex items-start gap-2.5">

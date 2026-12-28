@@ -27,7 +27,7 @@ export const TaskFilters = ({
   ];
 
   return (
-    <div className="rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+    <div className="rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-[0_4px_16px_-4px_rgba(15,23,42,0.06)]">
       {/* Top row: Segmented status tabs + View toggle */}
       <div className="mb-3.5 flex flex-wrap items-center justify-between gap-3 border-b border-[#E2E8F0] pb-3.5">
         <div

@@ -428,6 +428,16 @@ export const DashboardPage = () => {
         }}
         onConfirm={handleConfirmDelete}
       />
+
+      {/* Mobile Floating Action Button */}
+      <button
+        type="button"
+        onClick={handleOpenCreateModal}
+        aria-label="Create new task"
+        className="fixed bottom-5 right-5 z-30 inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#4F46E5] text-white shadow-[0_8px_20px_-4px_rgba(79,70,229,0.55)] transition-transform hover:scale-105 hover:bg-[#4338CA] active:scale-95 sm:hidden"
+      >
+        <Plus className="h-5 w-5" />
+      </button>
     </div>
   );
 };

@@ -79,7 +79,7 @@ export const SummaryCards = ({ summary, activeStatus, onSelectStatus, isLoading 
             type="button"
             onClick={() => onSelectStatus(card.filterValue)}
             aria-pressed={isSelected}
-            className={`group relative flex cursor-pointer flex-col justify-between overflow-hidden rounded-2xl border bg-white p-4 text-left shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md ${
+            className={`group relative flex cursor-pointer flex-col justify-between overflow-hidden rounded-2xl border bg-white p-4 text-left shadow-[0_4px_16px_-4px_rgba(15,23,42,0.07)] transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_12px_24px_-6px_rgba(15,23,42,0.12)] ${
               isSelected
                 ? card.activeStyle
                 : 'border-[#E2E8F0] hover:border-slate-300'
