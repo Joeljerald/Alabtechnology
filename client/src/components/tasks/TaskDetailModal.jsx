@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { handleDialogTab } from '../../utils/dialogFocus.js';
 import { Calendar, Pencil, Trash2, X } from 'lucide-react';
 import { formatDisplayDate, isTaskOverdue } from '../../utils/dateUtils.js';
 import { PriorityBadge, StatusBadge } from '../common/TaskBadges.jsx';
@@ -43,6 +44,7 @@ export const TaskDetailModal = ({ task, onClose, onEdit, onDelete }) => {
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-[1px]"
       role="dialog"
+      onKeyDown={handleDialogTab}
       aria-modal="true"
       aria-labelledby="task-detail-title"
       onClick={(event) => {

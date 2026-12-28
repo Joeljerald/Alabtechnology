@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { handleDialogTab } from '../../utils/dialogFocus.js';
 import { AlertTriangle } from 'lucide-react';
 import { Spinner } from '../common/Spinner.jsx';
 
@@ -40,6 +41,7 @@ export const DeleteConfirmModal = ({ task, isDeleting, onCancel, onConfirm }) =>
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-[1px]"
       role="dialog"
+      onKeyDown={handleDialogTab}
       aria-modal="true"
       aria-labelledby="delete-modal-title"
       onClick={(event) => {

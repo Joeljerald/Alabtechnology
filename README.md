@@ -1,9 +1,9 @@
 <div align="center">
-  <img src="./client/public/favicon.svg" alt="Taskora logo" width="48" height="48" />
-  <h1>Taskora</h1>
+  <img src="./client/public/favicon.svg" alt="TaskVector logo" width="48" height="48" />
+  <h1>TaskVector</h1>
   <p><strong>A personal task tracker built with the MERN stack.</strong></p>
   <p>
-    Taskora helps users organize tasks, manage priorities, track deadlines, and monitor progress
+    TaskVector helps users organize tasks, manage priorities, track deadlines, and monitor progress
     through a responsive dashboard with authenticated, user-specific task management.
   </p>
 
@@ -31,7 +31,7 @@
 
 <img
   src="./docs/screenshots/dashboard.png"
-  alt="Taskora dashboard showing task statistics, filters, and task management table"
+  alt="TaskVector dashboard showing task statistics, filters, and task management table"
   width="100%"
 />
 
@@ -42,7 +42,7 @@
 
 | Login Page | Registration Page |
 | :---: | :---: |
-| <img src="./docs/screenshots/login.png" alt="Taskora login page with two-column layout" width="100%" /> | <img src="./docs/screenshots/register.png" alt="Taskora registration page with password rules" width="100%" /> |
+| <img src="./docs/screenshots/login.png" alt="TaskVector login page with two-column layout" width="100%" /> | <img src="./docs/screenshots/register.png" alt="TaskVector registration page with password rules" width="100%" /> |
 
 #### Task Management
 
@@ -54,7 +54,7 @@
 
 | Mobile Dashboard (`375px`) | Empty Dashboard |
 | :---: | :---: |
-| <img src="./docs/screenshots/mobile-dashboard.png" alt="Taskora mobile dashboard with summary cards and task cards" width="280" /> | <img src="./docs/screenshots/empty-state.png" alt="Taskora empty dashboard state" width="100%" /> |
+| <img src="./docs/screenshots/mobile-dashboard.png" alt="TaskVector mobile dashboard with summary cards and task cards" width="280" /> | <img src="./docs/screenshots/empty-state.png" alt="TaskVector empty dashboard state" width="100%" /> |
 
 </details>
 
@@ -154,11 +154,13 @@ Register a new sample account directly from the UI to begin creating and managin
 
 ### Backend (`server/.env.example`)
 
+For an existing installation, keep your current `MONGO_URI` to continue using the same accounts and tasks. New local installations default to the `taskvector` database.
+
 | Variable | Required | Safe Local Example | Purpose |
 | :--- | :--- | :--- | :--- |
 | `PORT` | No | `5000` | Express server port |
 | `NODE_ENV` | No | `development` | Runtime mode (`development`, `production`, `test`) |
-| `MONGO_URI` | Yes (for `dev`) | `mongodb://127.0.0.1:27017/taskora` | MongoDB connection string |
+| `MONGO_URI` | Yes (for `dev`) | `mongodb://127.0.0.1:27017/taskvector` | MongoDB connection string |
 | `JWT_SECRET` | Yes (development and production) | *(generated locally)* | Secret key used to sign and verify JWT cookies |
 | `JWT_EXPIRES_IN` | No | `1d` | Shared lifetime of the JWT and sign-in cookie |
 | `CLIENT_URL` | No | `http://localhost:5173` | Allowed frontend origin for CORS and `Origin` checks |
@@ -245,7 +247,7 @@ Requests from the React UI flow through a centralized Axios client (`withCredent
 Alabtechnology/
 ├── client/
 │   ├── public/
-│   │   └── favicon.svg          # Taskora browser icon
+│   │   └── favicon.svg          # TaskVector browser icon
 │   ├── src/
 │   │   ├── components/
 │   │   │   ├── auth/            # Two-column AuthLayout
@@ -257,10 +259,11 @@ Alabtechnology/
 │   │   ├── pages/               # LoginPage, RegisterPage, DashboardPage
 │   │   ├── routes/              # ProtectedRoute, PublicOnlyRoute
 │   │   ├── services/            # api, authService, taskService
-│   │   ├── utils/               # dateUtils, taskConstants
+│   │   ├── utils/               # dateUtils, dialogFocus, taskConstants
 │   │   ├── App.jsx
 │   │   ├── index.css
 │   │   └── main.jsx
+│   ├── tests/                   # Dashboard helper tests
 │   ├── .env.example
 │   └── package.json
 ├── server/
@@ -400,13 +403,15 @@ Backend integration tests run against an isolated `mongodb-memory-server` instan
 
 | Test Area | File | Tests | Coverage Highlights |
 | :--- | :--- | :---: | :--- |
-| **Authentication** | `server/tests/auth.test.js` | 13 | Registration, duplicate email, validation, malformed JSON, login, expired and missing sessions, logout, and matching JWT and cookie lifetimes |
+| **Authentication** | `server/tests/auth.test.js` | 12 | Registration, duplicate email, validation, login, expired and missing sessions, logout, and matching JWT and cookie lifetimes |
+| **Request parsing** | `server/tests/auth.test.js` | 2 | Malformed JSON and request size limits |
 | **Session configuration** | `server/tests/auth.test.js` | 2 | Duration units, default lifetime and invalid values |
-| **Tasks** | `server/tests/tasks.test.js` | 22 | Task CRUD, defaults, boundary lengths, leap-year/invalid dates, regex-escaped search, combined filters, sorting, pagination bounds, quick-complete, aggregation counts, User A/B isolation |
-| **Total** | | **37** | |
+| **Tasks** | `server/tests/tasks.test.js` | 22 | Task CRUD, completion and reopening, defaults, boundary lengths, leap-year/invalid dates, regex-escaped search, combined filters, sorting, pagination bounds, aggregation counts, User A/B isolation |
+| **Dashboard helpers** | `client/tests/dashboard.test.js` | 4 | Calendar dates, overdue labels and dialog keyboard navigation |
+| **Total** | | **42** | |
 
 ```bash
-npm test       # Run backend tests (Vitest + Supertest)
+npm test       # Run 38 backend tests and 4 frontend utility tests
 npm run lint   # Run frontend ESLint
 npm run build  # Build frontend production bundle (client/dist)
 ```
@@ -457,7 +462,7 @@ npm run build  # Build frontend production bundle (client/dist)
 | `npm --prefix client ci` | Root | Install frontend dependencies from lockfile |
 | `npm run dev` | Root | Run backend and frontend concurrently with persistent MongoDB |
 | `npm run dev:memory` | Root | Run backend and frontend concurrently with temporary in-memory MongoDB |
-| `npm test` | Root | Run backend unit and integration tests |
+| `npm test` | Root | Run backend and dashboard helper tests |
 | `npm run lint` | Root | Run ESLint across frontend source files |
 | `npm run build` | Root | Build production frontend bundle in `client/dist/` |
 | `npm --prefix server run seed -- --email=reviewer@example.com` | Root | Insert 15 sample tasks for an existing user in persistent MongoDB |

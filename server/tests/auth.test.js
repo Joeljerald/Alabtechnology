@@ -24,6 +24,15 @@ describe('Authentication', () => {
     password: 'Password123',
   };
 
+  it.each([
+    ['malformed', '{"name":', 400, 'Invalid JSON payload'],
+    ['oversized', JSON.stringify({ name: 'x'.repeat(100 * 1024) }), 413, 'Request payload too large'],
+  ])('returns a clear response for %s JSON', async (_, body, status, message) => {
+    const response = await request(app).post('/api/auth/register')
+      .type('json').send(body).expect(status);
+    expect(response.body).toEqual({ success: false, message });
+  });
+
   describe('Registration', () => {
     it('should register a user with valid input and set an HttpOnly cookie', async () => {
       const res = await request(app).post('/api/auth/register').send(validUser);

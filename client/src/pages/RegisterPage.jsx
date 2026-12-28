@@ -103,7 +103,7 @@ export const RegisterPage = () => {
         <div className="mb-5">
           <h1 className="text-xl font-semibold text-[#0F172A]">Create your account</h1>
           <p className="mt-1 text-sm text-[#64748B]">
-            Start organizing your tasks and deadlines with Taskora.
+            Start organizing your tasks and deadlines with TaskVector.
           </p>
         </div>
 

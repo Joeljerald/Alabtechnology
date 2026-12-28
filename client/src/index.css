@@ -47,7 +47,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-float-card {
+  .animate-float-card,
+  .animate-float-card:hover {
     animation: none;
+    transform: none;
+    transition: none;
   }
 }

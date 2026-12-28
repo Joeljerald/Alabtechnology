@@ -24,7 +24,7 @@ app.use(csrfProtection);
 app.get('/api/health', (_req, res) => {
   res.status(200).json({
     success: true,
-    message: 'Taskora API is running',
+    message: 'TaskVector API is running',
   });
 });
 

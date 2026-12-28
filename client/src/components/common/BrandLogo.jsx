@@ -23,7 +23,7 @@ export const BrandLogo = ({ size = 'md', variant = 'dark' }) => {
         </svg>
       </div>
       <span className={`${textSize} font-semibold tracking-tight ${textColor}`}>
-        Taskora
+        TaskVector
       </span>
     </div>
   );

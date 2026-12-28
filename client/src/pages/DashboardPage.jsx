@@ -270,7 +270,8 @@ export const DashboardPage = () => {
 
   const handlePageChange = (nextPage) => {
     setPage(nextPage);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
   };
 
   const hasActiveFilters = Boolean(
@@ -285,7 +286,7 @@ export const DashboardPage = () => {
     <div className="min-h-screen bg-[#F8FAFC]">
       <Navbar />
 
-      <main className="mx-auto max-w-6xl space-y-6 px-4 pb-24 pt-6 sm:px-6 sm:py-8 lg:px-8">
+      <main className="mx-auto max-w-6xl space-y-6 px-4 pt-6 pb-[calc(6rem+env(safe-area-inset-bottom))] sm:px-6 sm:py-8 lg:px-8">
         {/* Workspace Header */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
@@ -434,7 +435,7 @@ export const DashboardPage = () => {
         type="button"
         onClick={handleOpenCreateModal}
         aria-label="Create new task"
-        className="fixed bottom-5 right-5 z-30 inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#4F46E5] text-white shadow-[0_8px_20px_-4px_rgba(79,70,229,0.55)] transition-transform hover:scale-105 hover:bg-[#4338CA] active:scale-95 sm:hidden"
+        className="fixed bottom-[calc(1.25rem+env(safe-area-inset-bottom))] right-5 z-30 inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#4F46E5] text-white shadow-[0_8px_20px_-4px_rgba(79,70,229,0.55)] transition-transform hover:scale-105 hover:bg-[#4338CA] active:scale-95 sm:hidden"
       >
         <Plus className="h-5 w-5" />
       </button>

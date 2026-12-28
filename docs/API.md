@@ -1,4 +1,4 @@
-# Taskora API Reference
+# TaskVector API Reference
 
 **Base URL**: `http://localhost:5000/api`
 
@@ -161,6 +161,8 @@ GET /api/tasks?search=design&status=todo&priority=high&sort=asc&page=1&limit=10
 ---
 
 ## Error Responses
+
+JSON bodies are limited to 100 KiB. Malformed JSON returns `400` with the message `Invalid JSON payload`. Bodies above the limit return `413` with `Request payload too large`. Both responses include `success: false`.
 
 ### Validation Failure (`400 Bad Request`)
 ```json

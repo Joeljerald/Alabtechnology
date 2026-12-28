@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { handleDialogTab } from '../../utils/dialogFocus.js';
 import { ClipboardEdit, Plus, X } from 'lucide-react';
 import {
   extractCalendarDate,
@@ -130,6 +131,7 @@ export const TaskFormModal = ({ isOpen, task, onClose, onSubmit, isSubmitting })
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[2px]"
       role="dialog"
+      onKeyDown={handleDialogTab}
       aria-modal="true"
       aria-labelledby="task-modal-title"
       onClick={(event) => {
