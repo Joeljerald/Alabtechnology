@@ -20,10 +20,10 @@ export const TaskFilters = ({
   const hasActiveFilters = Boolean(search || status || priority || sort !== 'asc');
 
   const statusTabs = [
-    { value: '', label: 'All', count: summary?.total ?? 0 },
-    { value: 'todo', label: 'To Do', count: summary?.todo ?? 0 },
-    { value: 'in_progress', label: 'In Progress', count: summary?.inProgress ?? 0 },
-    { value: 'completed', label: 'Completed', count: summary?.completed ?? 0 },
+    { value: '', label: 'All', count: summary ? summary.total : null },
+    { value: 'todo', label: 'To Do', count: summary ? summary.todo : null },
+    { value: 'in_progress', label: 'In Progress', count: summary ? summary.inProgress : null },
+    { value: 'completed', label: 'Completed', count: summary ? summary.completed : null },
   ];
 
   return (
@@ -51,13 +51,15 @@ export const TaskFilters = ({
                 }`}
               >
                 <span>{tab.label}</span>
-                <span
-                  className={`rounded-full px-1.5 py-0.5 text-[10px] tabular-nums ${
-                    active ? 'bg-[#EEF2FF] text-[#4F46E5]' : 'bg-slate-200/70 text-[#64748B]'
-                  }`}
-                >
-                  {tab.count}
-                </span>
+                {tab.count != null && (
+                  <span
+                    className={`rounded-full px-1.5 py-0.5 text-[10px] tabular-nums ${
+                      active ? 'bg-[#EEF2FF] text-[#4F46E5]' : 'bg-slate-200/70 text-[#64748B]'
+                    }`}
+                  >
+                    {tab.count}
+                  </span>
+                )}
               </button>
             );
           })}
