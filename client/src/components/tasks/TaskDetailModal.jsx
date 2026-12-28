@@ -1,141 +1,114 @@
-import { useEffect, useRef } from 'react';
-import { handleDialogTab } from '../../utils/dialogFocus.js';
+import { useRef } from 'react';
 import { Calendar, Pencil, Trash2, X } from 'lucide-react';
-import { formatDisplayDate, isTaskOverdue } from '../../utils/dateUtils.js';
+import { formatDisplayDate, getRelativeDueLabel, isTaskOverdue } from '../../utils/dateUtils.js';
 import { PriorityBadge, StatusBadge } from '../common/TaskBadges.jsx';
+import { Button } from '../ui/Button.jsx';
+import { IconButton } from '../ui/IconButton.jsx';
+import { Modal } from '../ui/Modal.jsx';
 
 export const TaskDetailModal = ({ task, onClose, onEdit, onDelete }) => {
   const closeBtnRef = useRef(null);
-  const previousFocusRef = useRef(null);
-
-  useEffect(() => {
-    if (!task) return;
-
-    previousFocusRef.current = document.activeElement;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-
-    const timerId = setTimeout(() => {
-      closeBtnRef.current?.focus();
-    }, 10);
-
-    const handleKeyDown = (event) => {
-      if (event.key === 'Escape') {
-        onClose();
-      }
-    };
-
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      clearTimeout(timerId);
-      document.removeEventListener('keydown', handleKeyDown);
-      document.body.style.overflow = prevOverflow;
-      if (previousFocusRef.current && typeof previousFocusRef.current.focus === 'function') {
-        previousFocusRef.current.focus();
-      }
-    };
-  }, [task, onClose]);
 
   if (!task) return null;
 
   const overdue = isTaskOverdue(task.dueDate, task.status);
+  const dueChip = getRelativeDueLabel(task.dueDate, task.status);
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-[1px]"
-      role="dialog"
-      onKeyDown={handleDialogTab}
-      aria-modal="true"
-      aria-labelledby="task-detail-title"
-      onClick={(event) => {
-        if (event.target === event.currentTarget) {
-          onClose();
-        }
-      }}
+    <Modal
+      isOpen={Boolean(task)}
+      onClose={onClose}
+      labelledBy="task-detail-title"
+      initialFocusRef={closeBtnRef}
     >
-      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-[#E2E8F0] bg-white shadow-xl">
-        <div className="flex items-start justify-between gap-4 border-b border-[#E2E8F0] px-6 py-4">
-          <div className="min-w-0">
-            <h2 id="task-detail-title" className="break-words text-lg font-semibold text-[#0F172A]">
-              {task.title}
-            </h2>
-            <div className="mt-2 flex flex-wrap items-center gap-2">
-              <StatusBadge status={task.status} />
-              <PriorityBadge priority={task.priority} />
-            </div>
+      <div className="flex items-start justify-between gap-4 border-b border-[#E4E7EC] px-5 py-4 sm:px-6">
+        <div className="min-w-0">
+          <div className="mb-2 flex flex-wrap items-center gap-2">
+            <StatusBadge status={task.status} />
+            <PriorityBadge priority={task.priority} />
           </div>
-          <button
-            ref={closeBtnRef}
-            type="button"
-            onClick={onClose}
-            aria-label="Close task details"
-            className="rounded-lg p-1.5 text-[#64748B] transition-colors hover:bg-[#F8FAFC] hover:text-[#0F172A]"
+          <h2
+            id="task-detail-title"
+            className="font-display tv-wrap-anywhere text-[19px] font-bold leading-snug tracking-[-0.02em] text-[#101828]"
           >
-            <X className="h-4 w-4" />
-          </button>
+            {task.title}
+          </h2>
         </div>
 
-        <div className="space-y-4 p-6">
-          <div>
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-[#64748B]">
-              Description
-            </h3>
-            <p className="mt-1.5 whitespace-pre-wrap break-words text-sm leading-relaxed text-[#334155]">
-              {task.description ? task.description : 'No description provided.'}
+        <IconButton ref={closeBtnRef} label="Close task details" onClick={onClose}>
+          <X className="h-4 w-4" aria-hidden="true" />
+        </IconButton>
+      </div>
+
+      <div className="space-y-4 p-5 sm:p-6">
+        <div>
+          <h3 className="text-[11px] font-semibold uppercase tracking-[0.07em] text-[#667085]">
+            Description
+          </h3>
+          <div className="mt-2 max-h-56 overflow-y-auto rounded-[12px] border border-[#E4E7EC] bg-[#F7F8FC]/70 p-3.5">
+            <p className="whitespace-pre-wrap tv-wrap-anywhere text-[14px] leading-relaxed text-[#475467]">
+              {task.description ? task.description : 'No description provided for this task.'}
             </p>
           </div>
+        </div>
 
-          <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3.5">
-            <div className="flex items-center justify-between text-sm">
-              <span className="font-medium text-[#64748B]">Due Date</span>
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-[#E4E7EC] bg-white px-4 py-3 shadow-tv-xs">
+          <span className="text-xs font-semibold uppercase tracking-wider text-[#667085]">
+            Due Date
+          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <span
+              className={`inline-flex items-center gap-1.5 text-sm font-semibold tabular-nums ${
+                overdue ? 'text-[#DC2626]' : 'text-[#101828]'
+              }`}
+            >
+              <Calendar className="h-4 w-4" aria-hidden="true" />
+              {formatDisplayDate(task.dueDate)}
+            </span>
+            {dueChip && (
               <span
-                className={`inline-flex items-center gap-1.5 font-medium ${
-                  overdue ? 'text-[#DC2626]' : 'text-[#0F172A]'
+                className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                  dueChip.tone === 'overdue'
+                    ? 'bg-rose-50 text-rose-700 ring-1 ring-rose-200'
+                    : dueChip.tone === 'today'
+                      ? 'bg-[#EEF2FF] text-[#4338CA] ring-1 ring-indigo-200'
+                      : 'bg-amber-50 text-amber-800 ring-1 ring-amber-200'
                 }`}
               >
-                <Calendar className="h-4 w-4" />
-                {formatDisplayDate(task.dueDate)}
-                {overdue && ' (Overdue)'}
+                {dueChip.text}
               </span>
-            </div>
+            )}
           </div>
+        </div>
 
-          <div className="flex flex-col-reverse gap-2 border-t border-[#E2E8F0] pt-4 sm:flex-row sm:items-center sm:justify-between">
-            <button
-              type="button"
+        <div className="flex flex-col-reverse gap-2.5 border-t border-[#F2F4F7] pt-4 sm:flex-row sm:items-center sm:justify-between">
+          <Button
+            variant="danger-outline"
+            onClick={() => {
+              onClose();
+              onDelete(task);
+            }}
+          >
+            <Trash2 className="h-4 w-4" aria-hidden="true" />
+            <span>Delete</span>
+          </Button>
+
+          <div className="flex flex-col-reverse gap-2 sm:flex-row">
+            <Button variant="secondary" onClick={onClose}>
+              Close
+            </Button>
+            <Button
               onClick={() => {
                 onClose();
-                onDelete(task);
+                onEdit(task);
               }}
-              className="inline-flex min-h-[40px] items-center justify-center gap-2 rounded-lg border border-red-200 bg-white px-4 py-2 text-sm font-medium text-[#DC2626] transition-colors hover:bg-red-50"
             >
-              <Trash2 className="h-4 w-4" />
-              Delete
-            </button>
-
-            <div className="flex flex-col-reverse gap-2 sm:flex-row">
-              <button
-                type="button"
-                onClick={onClose}
-                className="min-h-[40px] rounded-lg border border-[#E2E8F0] bg-white px-4 py-2 text-sm font-medium text-[#0F172A] transition-colors hover:bg-[#F8FAFC]"
-              >
-                Close
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  onClose();
-                  onEdit(task);
-                }}
-                className="inline-flex min-h-[40px] items-center justify-center gap-2 rounded-lg bg-[#4F46E5] px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-[#4338CA]"
-              >
-                <Pencil className="h-4 w-4" />
-                Edit Task
-              </button>
-            </div>
+              <Pencil className="h-4 w-4" aria-hidden="true" />
+              <span>Edit Task</span>
+            </Button>
           </div>
         </div>
       </div>
-    </div>
+    </Modal>
   );
 };
