@@ -35,9 +35,11 @@ export const getTasks = asyncHandler(async (req, res) => {
 
   const [tasks, totalItems] = await Promise.all([
     Task.find(filter)
+      .select('-__v')
       .sort({ dueDate: sortDirection, _id: sortDirection })
       .skip(skip)
-      .limit(limit),
+      .limit(limit)
+      .lean(),
     Task.countDocuments(filter),
   ]);
 
@@ -97,7 +99,9 @@ export const getTaskById = asyncHandler(async (req, res) => {
   const task = await Task.findOne({
     _id: req.params.id,
     user: req.user.id,
-  });
+  })
+    .select('-__v')
+    .lean();
 
   if (!task) {
     throw new ApiError(404, 'Task not found');
