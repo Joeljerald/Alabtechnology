@@ -1,0 +1,299 @@
+import { useCallback, useEffect, useState } from 'react';
+import { Plus } from 'lucide-react';
+import toast from 'react-hot-toast';
+import { Navbar } from '../components/layout/Navbar.jsx';
+import { DeleteConfirmModal } from '../components/tasks/DeleteConfirmModal.jsx';
+import { Pagination } from '../components/tasks/Pagination.jsx';
+import { SummaryCards } from '../components/tasks/SummaryCards.jsx';
+import { TaskDetailModal } from '../components/tasks/TaskDetailModal.jsx';
+import { TaskFilters } from '../components/tasks/TaskFilters.jsx';
+import { TaskFormModal } from '../components/tasks/TaskFormModal.jsx';
+import { TaskList } from '../components/tasks/TaskList.jsx';
+import { useDebounce } from '../hooks/useDebounce.js';
+import { getApiErrorMessage } from '../services/api.js';
+import { taskService } from '../services/taskService.js';
+
+const PAGE_SIZE = 10;
+
+export const DashboardPage = () => {
+  const [tasks, setTasks] = useState([]);
+  const [pagination, setPagination] = useState({
+    page: 1,
+    limit: PAGE_SIZE,
+    totalItems: 0,
+    totalPages: 0,
+  });
+  const [summary, setSummary] = useState({
+    total: 0,
+    todo: 0,
+    inProgress: 0,
+    completed: 0,
+  });
+
+  const [searchInput, setSearchInput] = useState('');
+  const debouncedSearch = useDebounce(searchInput, 350);
+  const [statusFilter, setStatusFilter] = useState('');
+  const [priorityFilter, setPriorityFilter] = useState('');
+  const [sortOrder, setSortOrder] = useState('asc');
+  const [page, setPage] = useState(1);
+
+  const [isTasksLoading, setIsTasksLoading] = useState(true);
+  const [isSummaryLoading, setIsSummaryLoading] = useState(true);
+  const [tasksError, setTasksError] = useState('');
+
+  const [isFormOpen, setIsFormOpen] = useState(false);
+  const [editingTask, setEditingTask] = useState(null);
+  const [isSubmittingTask, setIsSubmittingTask] = useState(false);
+
+  const [viewingTask, setViewingTask] = useState(null);
+  const [deletingTask, setDeletingTask] = useState(null);
+  const [isDeletingTask, setIsDeletingTask] = useState(false);
+
+  const fetchSummary = useCallback(async (signal) => {
+    setIsSummaryLoading(true);
+    try {
+      const data = await taskService.getSummary(signal);
+      setSummary(data);
+    } catch (error) {
+      if (error.name !== 'CanceledError' && error.code !== 'ERR_CANCELED') {
+        toast.error(getApiErrorMessage(error, 'Failed to load task summary.'));
+      }
+    } finally {
+      setIsSummaryLoading(false);
+    }
+  }, []);
+
+  const fetchTasks = useCallback(
+    async (signal) => {
+      setIsTasksLoading(true);
+      setTasksError('');
+      try {
+        const data = await taskService.getTasks(
+          {
+            search: debouncedSearch.trim(),
+            status: statusFilter,
+            priority: priorityFilter,
+            sort: sortOrder,
+            page,
+            limit: PAGE_SIZE,
+          },
+          signal
+        );
+        setTasks(data.tasks);
+        setPagination(data.pagination);
+      } catch (error) {
+        if (error.name !== 'CanceledError' && error.code !== 'ERR_CANCELED') {
+          setTasksError(getApiErrorMessage(error, 'Could not load your tasks.'));
+        }
+      } finally {
+        setIsTasksLoading(false);
+      }
+    },
+    [debouncedSearch, statusFilter, priorityFilter, sortOrder, page]
+  );
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchSummary(controller.signal);
+    return () => controller.abort();
+  }, [fetchSummary]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchTasks(controller.signal);
+    return () => controller.abort();
+  }, [fetchTasks]);
+
+  const handleSearchChange = (value) => {
+    setSearchInput(value);
+    setPage(1);
+  };
+
+  const handleStatusChange = (value) => {
+    setStatusFilter(value);
+    setPage(1);
+  };
+
+  const handlePriorityChange = (value) => {
+    setPriorityFilter(value);
+    setPage(1);
+  };
+
+  const handleSortChange = (value) => {
+    setSortOrder(value);
+    setPage(1);
+  };
+
+  const handleClearFilters = () => {
+    setSearchInput('');
+    setStatusFilter('');
+    setPriorityFilter('');
+    setSortOrder('asc');
+    setPage(1);
+  };
+
+  const handleOpenCreateModal = () => {
+    setEditingTask(null);
+    setIsFormOpen(true);
+  };
+
+  const handleOpenEditModal = (task) => {
+    setEditingTask(task);
+    setIsFormOpen(true);
+  };
+
+  const handleFormSubmit = async (payload) => {
+    setIsSubmittingTask(true);
+    try {
+      if (editingTask) {
+        await taskService.updateTask(editingTask._id, payload);
+        toast.success('Task updated successfully');
+      } else {
+        await taskService.createTask(payload);
+        toast.success('Task created successfully');
+      }
+      setIsFormOpen(false);
+      setEditingTask(null);
+      await Promise.all([fetchTasks(), fetchSummary()]);
+    } catch (error) {
+      toast.error(
+        getApiErrorMessage(
+          error,
+          editingTask ? 'Failed to update task.' : 'Failed to create task.'
+        )
+      );
+    } finally {
+      setIsSubmittingTask(false);
+    }
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!deletingTask || isDeletingTask) return;
+    setIsDeletingTask(true);
+
+    try {
+      await taskService.deleteTask(deletingTask._id);
+      toast.success('Task deleted');
+      setDeletingTask(null);
+
+      const isLastItemOnPage = tasks.length === 1 && page > 1;
+      if (isLastItemOnPage) {
+        setPage((prev) => prev - 1);
+        await fetchSummary();
+      } else {
+        await Promise.all([fetchTasks(), fetchSummary()]);
+      }
+    } catch (error) {
+      toast.error(getApiErrorMessage(error, 'Failed to delete task.'));
+    } finally {
+      setIsDeletingTask(false);
+    }
+  };
+
+  const hasActiveFilters = Boolean(
+    debouncedSearch.trim() || statusFilter || priorityFilter || sortOrder !== 'asc'
+  );
+
+  return (
+    <div className="min-h-screen bg-[#F8FAFC]">
+      <Navbar />
+
+      <main className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h1 className="text-2xl font-semibold tracking-tight text-[#0F172A]">
+              My Tasks
+            </h1>
+            <p className="mt-1 text-sm text-[#64748B]">
+              Organize priorities, track progress, and stay on top of deadlines.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={handleOpenCreateModal}
+            className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#4F46E5] px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-[#4338CA] sm:w-auto"
+          >
+            <Plus className="h-4 w-4" />
+            New Task
+          </button>
+        </div>
+
+        <SummaryCards
+          summary={summary}
+          activeStatus={statusFilter}
+          onSelectStatus={handleStatusChange}
+          isLoading={isSummaryLoading}
+        />
+
+        <TaskFilters
+          search={searchInput}
+          status={statusFilter}
+          priority={priorityFilter}
+          sort={sortOrder}
+          totalItems={pagination.totalItems}
+          onSearchChange={handleSearchChange}
+          onStatusChange={handleStatusChange}
+          onPriorityChange={handlePriorityChange}
+          onSortChange={handleSortChange}
+          onClearFilters={handleClearFilters}
+        />
+
+        <TaskList
+          tasks={tasks}
+          isLoading={isTasksLoading}
+          error={tasksError}
+          hasActiveFilters={hasActiveFilters}
+          onRetry={() => {
+            fetchTasks();
+            fetchSummary();
+          }}
+          onClearFilters={handleClearFilters}
+          onCreateTask={handleOpenCreateModal}
+          onViewTask={(task) => setViewingTask(task)}
+          onEditTask={handleOpenEditModal}
+          onDeleteTask={(task) => setDeletingTask(task)}
+        />
+
+        {!isTasksLoading && !tasksError && tasks.length > 0 && (
+          <Pagination
+            page={pagination.page}
+            totalPages={pagination.totalPages}
+            totalItems={pagination.totalItems}
+            onPageChange={setPage}
+          />
+        )}
+      </main>
+
+      <TaskFormModal
+        isOpen={isFormOpen}
+        task={editingTask}
+        isSubmitting={isSubmittingTask}
+        onClose={() => {
+          if (!isSubmittingTask) {
+            setIsFormOpen(false);
+            setEditingTask(null);
+          }
+        }}
+        onSubmit={handleFormSubmit}
+      />
+
+      <TaskDetailModal
+        task={viewingTask}
+        onClose={() => setViewingTask(null)}
+        onEdit={handleOpenEditModal}
+      />
+
+      <DeleteConfirmModal
+        task={deletingTask}
+        isDeleting={isDeletingTask}
+        onCancel={() => {
+          if (!isDeletingTask) {
+            setDeletingTask(null);
+          }
+        }}
+        onConfirm={handleConfirmDelete}
+      />
+    </div>
+  );
+};
