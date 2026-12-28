@@ -2,9 +2,20 @@ import app from './app.js';
 import { connectDatabase } from './config/db.js';
 import { env } from './config/env.js';
 
+const useInMemoryDb = process.argv.includes('--memory') && !env.isProduction;
+
 const startServer = async () => {
   try {
-    await connectDatabase(env.mongoUri);
+    let mongoUri = env.mongoUri;
+
+    if (useInMemoryDb) {
+      const { MongoMemoryServer } = await import('mongodb-memory-server');
+      const mongod = await MongoMemoryServer.create();
+      mongoUri = mongod.getUri();
+      console.log('Started temporary in-memory MongoDB for local development');
+    }
+
+    await connectDatabase(mongoUri);
     console.log('Connected to MongoDB');
 
     app.listen(env.port, () => {

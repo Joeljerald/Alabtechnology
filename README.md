@@ -133,6 +133,11 @@ npm run dev
 - Frontend: `http://localhost:5173`
 - Backend API: `http://localhost:5000/api`
 
+If you do not have MongoDB installed locally yet, you can run with a temporary in-memory MongoDB instance:
+```bash
+npm run dev:memory
+```
+
 **Optional Sample Data Seeding**:
 After registering an account in the UI, you can populate 15 sample tasks for pagination and filter testing:
 ```bash
