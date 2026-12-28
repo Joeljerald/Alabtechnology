@@ -400,10 +400,10 @@ Backend integration tests run against an isolated `mongodb-memory-server` instan
 
 | Test Area | File | Tests | Coverage Highlights |
 | :--- | :--- | :---: | :--- |
-| **Authentication** | `server/tests/auth.test.js` | 12 | Registration, duplicate email, validation, login, expired and missing sessions, logout, and matching JWT and cookie lifetimes |
+| **Authentication** | `server/tests/auth.test.js` | 13 | Registration, duplicate email, validation, malformed JSON, login, expired and missing sessions, logout, and matching JWT and cookie lifetimes |
 | **Session configuration** | `server/tests/auth.test.js` | 2 | Duration units, default lifetime and invalid values |
-| **Tasks** | `server/tests/tasks.test.js` | 21 | Task CRUD, defaults, boundary lengths, leap-year/invalid dates, regex-escaped search, combined filters, sorting, pagination bounds, aggregation counts, User A/B isolation |
-| **Total** | | **35** | |
+| **Tasks** | `server/tests/tasks.test.js` | 22 | Task CRUD, defaults, boundary lengths, leap-year/invalid dates, regex-escaped search, combined filters, sorting, pagination bounds, quick-complete, aggregation counts, User A/B isolation |
+| **Total** | | **37** | |
 
 ```bash
 npm test       # Run backend tests (Vitest + Supertest)
