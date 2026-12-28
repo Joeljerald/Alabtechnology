@@ -110,13 +110,13 @@ export const RegisterPage = () => {
 
   return (
     <AuthLayout>
-      <div className="tv-hero-reveal rounded-[22px] border border-[#E4E7EC] bg-white p-6 shadow-tv-elevated sm:p-7">
+      <div className="tv-hero-reveal">
         <div className="mb-5">
           <h1 className="font-display text-[25px] font-bold tracking-[-0.025em] text-[#101828] sm:text-[28px]">
-            Create your workspace
+            Create your account
           </h1>
           <p className="mt-1 text-[14px] text-[#475467]">
-            Start organizing tasks, priorities, and deadlines in minutes.
+            Create an account to start planning.
           </p>
         </div>
 

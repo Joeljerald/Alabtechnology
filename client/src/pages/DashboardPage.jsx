@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { AlertTriangle, Plus, RefreshCw } from 'lucide-react';
+import { AlertTriangle, Sun, Plus, RefreshCw } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { Navbar } from '../components/layout/Navbar.jsx';
 import { DeleteConfirmModal } from '../components/tasks/DeleteConfirmModal.jsx';
@@ -295,42 +295,34 @@ export const DashboardPage = () => {
   const firstName = user?.name?.split(' ')[0] || 'there';
 
   return (
-    <div className="min-h-screen bg-[#F7F8FC]">
+    <div className="min-h-screen workspace">
       <Navbar />
 
-      <main className="mx-auto max-w-[1280px] space-y-5 px-4 pt-6 pb-[calc(5.5rem+env(safe-area-inset-bottom))] sm:space-y-6 sm:px-6 sm:py-8 lg:px-8">
+      <main className="mx-auto max-w-[1280px] space-y-5 px-4 pt-6 pb-[calc(5.5rem+env(safe-area-inset-bottom))] sm:space-y-6 sm:px-6 sm:py-6 lg:px-8">
         {/* Workspace Header */}
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#4F46E5]">
-              {getContextualGreeting()}, {firstName}
+        <div className="flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="flex items-center gap-1.5 text-sm font-medium text-[#565d78]">
+              <Sun size={16} className="shrink-0 text-amber-600" aria-hidden="true" />
+              <span className="truncate">{getContextualGreeting()}, {firstName}</span>
             </p>
             <div className="mt-1 flex flex-wrap items-center gap-3">
-              <h1 className="font-display text-[clamp(1.65rem,2.4vw,2.15rem)] font-extrabold leading-tight tracking-[-0.03em] text-[#101828]">
+              <h1 className="font-display text-[clamp(1.65rem,2.5vw,2.25rem)] font-extrabold leading-tight tracking-[-0.04em]">
                 My Tasks
               </h1>
               {!isSummaryLoading && !summaryError && summary.total > 0 && (
-                <div className="inline-flex items-center gap-2 rounded-full border border-[#E4E7EC] bg-white px-3 py-1 text-xs font-semibold text-[#475467] shadow-tv-xs">
-                  <span className="h-1.5 w-12 overflow-hidden rounded-full bg-[#E4E7EC]">
-                    <span
-                      className="block h-full rounded-full bg-emerald-600 transition-all duration-300"
-                      style={{ width: `${completionPercent}%` }}
-                    />
+                <span className="hidden items-center gap-2 rounded-full border border-indigo-100 bg-white px-3 py-1 text-xs font-medium text-indigo-800 sm:inline-flex">
+                  <span className="h-1.5 w-14 overflow-hidden rounded-full bg-indigo-100">
+                    <span className="block h-full bg-indigo-600" style={{ width: `${completionPercent}%` }} />
                   </span>
-                  <span className="tabular-nums">
-                    {summary.completed}/{summary.total} done ({completionPercent}%)
-                  </span>
-                </div>
+                  {completionPercent}% complete
+                </span>
               )}
             </div>
-            <p className="mt-1 text-[14px] text-[#475467]">
-              Prioritize deadlines, update status, and keep your work moving.
-            </p>
           </div>
-
           <Button
             onClick={handleOpenCreateModal}
-            className="w-full sm:w-auto"
+            className="shrink-0"
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
             <span>New Task</span>
@@ -367,47 +359,49 @@ export const DashboardPage = () => {
           />
         )}
 
-        <TaskFilters
-          search={searchInput}
-          status={statusFilter}
-          priority={priorityFilter}
-          sort={sortOrder}
-          viewMode={viewMode}
-          totalItems={isTasksLoading || tasksError ? null : pagination.totalItems}
-          searchInputRef={searchInputRef}
-          onSearchChange={handleSearchChange}
-          onStatusChange={handleStatusChange}
-          onPriorityChange={handlePriorityChange}
-          onSortChange={handleSortChange}
-          onViewModeChange={setViewMode}
-          onClearFilters={handleClearFilters}
-        />
-
-        <TaskList
-          tasks={tasks}
-          viewMode={viewMode}
-          isLoading={isTasksLoading}
-          error={tasksError}
-          togglingTaskId={togglingTaskId}
-          hasActiveFilters={hasActiveFilters}
-          onRetry={refreshTasks}
-          onClearFilters={handleClearFilters}
-          onCreateTask={handleOpenCreateModal}
-          onToggleComplete={handleToggleComplete}
-          onViewTask={(task) => setViewingTask(task)}
-          onEditTask={handleOpenEditModal}
-          onDeleteTask={(task) => setDeletingTask(task)}
-        />
-
-        {!isTasksLoading && !tasksError && tasks.length > 0 && (
-          <Pagination
-            page={pagination.page}
-            limit={pagination.limit}
-            totalPages={pagination.totalPages}
-            totalItems={pagination.totalItems}
-            onPageChange={handlePageChange}
+        <div className="task-surface">
+          <TaskFilters
+            search={searchInput}
+            status={statusFilter}
+            priority={priorityFilter}
+            sort={sortOrder}
+            viewMode={viewMode}
+            totalItems={isTasksLoading || tasksError ? null : pagination.totalItems}
+            searchInputRef={searchInputRef}
+            onSearchChange={handleSearchChange}
+            onStatusChange={handleStatusChange}
+            onPriorityChange={handlePriorityChange}
+            onSortChange={handleSortChange}
+            onViewModeChange={setViewMode}
+            onClearFilters={handleClearFilters}
           />
-        )}
+
+          <TaskList
+            tasks={tasks}
+            viewMode={viewMode}
+            isLoading={isTasksLoading}
+            error={tasksError}
+            togglingTaskId={togglingTaskId}
+            hasActiveFilters={hasActiveFilters}
+            onRetry={refreshTasks}
+            onClearFilters={handleClearFilters}
+            onCreateTask={handleOpenCreateModal}
+            onToggleComplete={handleToggleComplete}
+            onViewTask={(task) => setViewingTask(task)}
+            onEditTask={handleOpenEditModal}
+            onDeleteTask={(task) => setDeletingTask(task)}
+          />
+
+          {!isTasksLoading && !tasksError && tasks.length > 0 && (
+            <Pagination
+              page={pagination.page}
+              limit={pagination.limit}
+              totalPages={pagination.totalPages}
+              totalItems={pagination.totalItems}
+              onPageChange={handlePageChange}
+            />
+          )}
+        </div>
       </main>
 
       <TaskFormModal

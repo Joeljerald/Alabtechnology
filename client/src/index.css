@@ -160,3 +160,106 @@
     transition: none !important;
   }
 }
+
+/* Authentication */
+.access {
+  min-height: 100svh;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: #fff;
+  padding: 16px;
+}
+.vista {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 26px;
+  padding: clamp(32px, 4vw, 76px);
+  color: white;
+  background: linear-gradient(150deg,#191764,#3836ae 34%);
+}
+.vista::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url(/horizon.svg) center bottom / 100% auto no-repeat;
+  mask-image: linear-gradient(transparent,black 25%);
+  mask-size: 100% auto;
+}
+.vista-copy { margin-top: clamp(38px,9vh,120px); max-width: 80%; }
+.vista-copy h2 { font-size: clamp(46px,4.65vw,86px); line-height: 1.05; letter-spacing: -.055em; font-weight: 800; }
+.vista-copy p { max-width: 30ch; margin-top: 20px; font-size: clamp(16px,1.2vw,21px); line-height: 1.6; color: #f0efff; }
+.access-form { align-self: center; width: min(420px,85%); margin: auto; padding: 20px 0; }
+.access-form h1 { font-size: clamp(28px,2.4vw,38px); line-height: 1.25; letter-spacing: -.045em; }
+.access-form h1 + p { font-size: 15px; margin-top: 9px; }
+.access-form input { height: 48px; border-color: #d7dbe7; }
+.access-form button[type=submit] { height: 49px; }
+@media (max-height: 750px) {
+  .access-form { padding: 4px 0; }
+  .access-form input { height: 42px; }
+  .vista-copy { margin-top: 36px; }
+  .vista-copy h2 { font-size: 48px; }
+}
+@media (max-width: 850px) {
+  .access { grid-template-columns: 1fr; grid-template-rows: auto 1fr; padding: 10px; }
+  .vista { padding: 21px; min-height: 152px; border-radius: 18px; background: #3836ae; }
+  .vista::before { background-position: right 88%; background-size: max(280px,65%) auto; mask-image: linear-gradient(90deg,transparent 22%,black 68%); }
+  .vista-copy { display: none; }
+  .access-form { width: min(420px,93%); padding: 38px 0; align-self: start; margin-block: 0; }
+}
+@media (max-height: 735px) and (max-width: 850px) {
+  .vista { min-height: 80px; padding: 14px; }
+  .access-form { padding: 16px 0; }
+}
+
+.workspace {
+  background: linear-gradient(#eef0ff, #f6f7fc 380px);
+}
+.task-surface {
+  border-radius: 20px;
+  background: white;
+  border: 1px solid #e1e5f2;
+  box-shadow: 0 6px 26px #242a610a;
+}
+.task-surface th { background: #f6f7fc; font-size: 13px; }
+.task-surface td { padding-block: 14px; }
+.task-surface article { box-shadow: 0 4px 12px #27367208; }
+.first-task {
+  margin: 0 16px 16px;
+  padding: clamp(28px,4vw,64px);
+  border-radius: 15px;
+  color: white;
+  background: linear-gradient(90deg,#22206e 0%,#3836ae 43%,transparent 72%),
+    url(/horizon.svg) right 72% / 60% auto no-repeat, #3836ae;
+}
+.first-task p { max-width: 36ch; line-height: 1.65; }
+.tv-modal-enter > :first-child { background: linear-gradient(105deg,#f1f1ff,white); }
+.tv-modal-enter h2 { font-size: 20px; letter-spacing: -.03em; }
+@media(max-width: 760px) {
+  .first-task {
+    margin: 0 12px 12px;
+    padding: 24px 20px 145px;
+    background: linear-gradient(#302e99,#3836ae 46%, transparent 73%),
+      url(/horizon.svg) center 90% / cover no-repeat;
+  }
+}
+@media (min-width: 851px) {
+  .vista { min-height: 580px; }
+  .vista-copy p { max-width: min(30ch, 75%); }
+  .vista::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: radial-gradient(ellipse 75% 53% at 15% 24%, #24217b99, transparent);
+  }
+}
+@media (min-aspect-ratio: 17/9) and (min-width: 851px) {
+  .access { grid-template-columns: min(49%, 89vh) 1fr; }
+  .vista-copy h2 { font-size: clamp(40px, 6.8vh, 64px); }
+  .vista-copy p { font-size: 16px; }
+}
+@media (min-width: 851px) and (max-height: 680px) {
+  .vista-copy p { display: none; }
+}

@@ -102,10 +102,10 @@ export const TaskList = ({
     <>
       {/* Desktop Table View (1024px+ when viewMode === 'table') */}
       {viewMode === 'table' && (
-        <div className="hidden overflow-hidden rounded-[18px] border border-[#E4E7EC] bg-white shadow-tv-card lg:block">
+        <div className="hidden lg:block">
           <table className="w-full table-fixed border-collapse text-left">
             <thead>
-              <tr className="border-b border-[#E4E7EC] bg-[#F9FAFB] text-[12px] font-semibold uppercase tracking-[0.06em] text-[#667085]">
+              <tr className="border-b border-[#E4E7EC] bg-[#F9FAFB] text-[12px] font-semibold tracking-[0.01em] text-[#475467]">
                 <th className="w-[44%] px-5 py-3.5">Task</th>
                 <th className="w-[14%] px-3 py-3.5">Status</th>
                 <th className="w-[11%] px-3 py-3.5">Priority</th>
@@ -223,7 +223,7 @@ export const TaskList = ({
 
       {/* Card / Grid View (Always on <1024px, or Desktop when viewMode === 'grid') */}
       <div
-        className={`grid grid-cols-1 gap-3.5 sm:grid-cols-2 ${
+        className={`grid grid-cols-1 gap-4 px-3 pb-4 sm:px-4 sm:grid-cols-2 ${
           viewMode === 'grid' ? 'lg:grid-cols-3' : 'lg:hidden'
         }`}
       >

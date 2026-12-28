@@ -61,7 +61,7 @@ export const TaskFilters = ({
   return (
     <section
       aria-label="Search, filter, and view controls"
-      className="rounded-[18px] border border-[#E4E7EC] bg-white p-3.5 shadow-tv-card sm:p-4"
+      className="p-3.5 sm:p-4"
     >
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
         {/* Search bar + Mobile filter sheet toggle */}
@@ -77,7 +77,7 @@ export const TaskFilters = ({
               value={search}
               maxLength={100}
               onChange={(e) => onSearchChange(e.target.value)}
-              placeholder="Search tasks by title..."
+              placeholder="Search tasks…"
               aria-label="Search tasks by title"
               className="block h-10 w-full rounded-[11px] border border-[#E4E7EC] bg-[#F7F8FC] pl-10 pr-11 text-base text-[#101828] placeholder:text-[#98A2B3] transition-all duration-150 hover:border-[#D0D5DD] focus:border-[#4F46E5] focus:bg-white focus:ring-4 focus:ring-indigo-500/12 sm:text-sm"
             />
@@ -212,7 +212,7 @@ export const TaskFilters = ({
       </div>
 
       {/* Matching Count & Removable Active Filter Chips */}
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#F2F4F7] pt-3">
+      <div className={hasActiveFilters ? "mt-3 flex flex-wrap items-center justify-between gap-2" : "sr-only"}>
         <div className="flex flex-wrap items-center gap-2">
           <p className="text-xs font-semibold text-[#667085] tabular-nums">
             {totalItems == null

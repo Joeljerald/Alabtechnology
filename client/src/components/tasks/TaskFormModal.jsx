@@ -121,11 +121,7 @@ export const TaskFormModal = ({ isOpen, task, onClose, onSubmit, isSubmitting })
             >
               {isEditing ? 'Edit Task' : 'Create New Task'}
             </h2>
-            <p className="mt-0.5 text-xs text-[#667085]">
-              {isEditing
-                ? 'Update task details, status, or target due date.'
-                : 'Add a task to your workspace with clear priority and deadline.'}
-            </p>
+
           </div>
         </div>
         <IconButton

@@ -1,4 +1,4 @@
-import { BarChart3, CheckCircle2, ChevronRight, CircleDashed, Clock, Layers } from 'lucide-react';
+import { CheckCircle2, ChevronRight, CircleDashed, Clock, Layers } from 'lucide-react';
 import { SkeletonBlock } from '../ui/Skeleton.jsx';
 
 const CARDS = [
@@ -60,7 +60,7 @@ const getShareLabel = (key, count, total) => {
   if (total === 0) return key === 'total' ? 'No tasks yet' : '0% of total';
   if (key === 'total') return 'All statuses';
   const pct = Math.round((count / total) * 100);
-  return key === 'completed' ? `${pct}% done rate` : `${pct}% of total`;
+  return key === 'completed' ? `${pct}% complete` : `${pct}% of total`;
 };
 
 export const SummaryCards = ({ summary, activeStatus, onSelectStatus, isLoading }) => {
@@ -68,11 +68,7 @@ export const SummaryCards = ({ summary, activeStatus, onSelectStatus, isLoading 
 
   if (isLoading) {
     return (
-      <section className="rounded-[22px] border border-[#E4E7EC] bg-white p-4 shadow-tv-card sm:p-5">
-        <div className="mb-4 flex items-center justify-between gap-2">
-          <SkeletonBlock className="h-5 w-44" />
-          <SkeletonBlock className="h-6 w-24 rounded-full" />
-        </div>
+      <section aria-label="Loading task summary">
         <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           {CARDS.map((card) => (
             <div
@@ -90,28 +86,7 @@ export const SummaryCards = ({ summary, activeStatus, onSelectStatus, isLoading 
   }
 
   return (
-    <section
-      aria-label="Task status summary"
-      className="rounded-[22px] border border-[#E4E7EC]/90 bg-gradient-to-b from-white to-[#F9FAFB]/85 p-4 shadow-tv-card sm:p-5"
-    >
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2.5">
-          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#EEF2FF] text-[#4F46E5] ring-1 ring-indigo-200/70">
-            <BarChart3 className="h-4 w-4" aria-hidden="true" />
-          </span>
-          <div>
-            <h2 className="font-display text-[13px] font-bold uppercase tracking-[0.06em] text-[#101828]">
-              Task Status Overview
-            </h2>
-            <p className="text-xs text-[#667085]">Click any card to filter your workspace</p>
-          </div>
-        </div>
-
-        <span className="rounded-full border border-[#E4E7EC] bg-white px-3 py-1 text-xs font-semibold text-[#475467] tabular-nums shadow-tv-xs">
-          {total} {total === 1 ? 'Total Task' : 'Total Tasks'}
-        </span>
-      </div>
-
+    <section aria-label="Task status summary">
       <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         {CARDS.map((card) => {
           const Icon = card.icon;

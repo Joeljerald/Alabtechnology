@@ -30,7 +30,7 @@ export const Pagination = ({ page, limit, totalPages, totalItems, onPageChange }
   return (
     <nav
       aria-label="Pagination"
-      className="flex flex-col items-center justify-between gap-3 rounded-2xl border border-[#E4E7EC] bg-white px-4 py-3 shadow-tv-xs sm:flex-row"
+      className="flex flex-col items-center justify-between gap-3 border-t border-[#E4E7EC] px-4 py-3 sm:flex-row"
     >
       <p className="text-xs font-medium text-[#667085] tabular-nums">
         Showing <span className="font-semibold text-[#101828]">{startItem}</span>&ndash;

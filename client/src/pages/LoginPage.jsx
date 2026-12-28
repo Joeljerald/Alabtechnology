@@ -80,13 +80,13 @@ export const LoginPage = () => {
 
   return (
     <AuthLayout>
-      <div className="tv-hero-reveal rounded-[22px] border border-[#E4E7EC] bg-white p-6 shadow-tv-elevated sm:p-8">
+      <div className="tv-hero-reveal">
         <div className="mb-6">
           <h1 className="font-display text-[26px] font-bold tracking-[-0.025em] text-[#101828] sm:text-[30px]">
             Welcome back
           </h1>
           <p className="mt-1.5 text-[14px] text-[#475467]">
-            Sign in to continue managing your tasks and deadlines.
+            Sign in to pick up where you left off.
           </p>
         </div>
 

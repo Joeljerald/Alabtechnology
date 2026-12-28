@@ -53,7 +53,12 @@ export const Navbar = () => {
   return (
     <header className="sticky top-0 z-30 border-b border-[#E4E7EC] bg-white/95 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between px-4 sm:px-6 lg:px-8">
-        <BrandLogo />
+        <div className="flex items-center gap-5">
+          <BrandLogo />
+          <span className="hidden border-l border-slate-200 pl-5 text-sm text-slate-600 md:block">
+            {new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'long', day: 'numeric' }).format(new Date())}
+          </span>
+        </div>
 
         <div className="relative" ref={menuRef}>
           <button
