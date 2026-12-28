@@ -3,6 +3,7 @@ import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import app from '../src/app.js';
 import { env } from '../src/config/env.js';
+import { getAuthCookieOptions, parseDurationToMs } from '../src/utils/tokenUtils.js';
 import { clearTestDatabase, setupTestDatabase, teardownTestDatabase } from './setup.js';
 
 describe('Authentication', () => {
@@ -125,6 +126,15 @@ describe('Authentication', () => {
 
       expect((await agent.get('/api/auth/me')).status).toBe(401);
       expect((await agent.get('/api/tasks')).status).toBe(401);
+    });
+
+    it('should align auth cookie maxAge with JWT_EXPIRES_IN duration strings', () => {
+      expect(parseDurationToMs('1d')).toBe(24 * 60 * 60 * 1000);
+      expect(parseDurationToMs('7d')).toBe(7 * 24 * 60 * 60 * 1000);
+      expect(parseDurationToMs('12h')).toBe(12 * 60 * 60 * 1000);
+      expect(parseDurationToMs('30m')).toBe(30 * 60 * 1000);
+      expect(parseDurationToMs('3600')).toBe(3600 * 1000);
+      expect(getAuthCookieOptions().maxAge).toBe(parseDurationToMs(env.jwtExpiresIn));
     });
   });
 });
