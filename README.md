@@ -257,10 +257,11 @@ Alabtechnology/
 │   │   ├── pages/               # LoginPage, RegisterPage, DashboardPage
 │   │   ├── routes/              # ProtectedRoute, PublicOnlyRoute
 │   │   ├── services/            # api, authService, taskService
-│   │   ├── utils/               # dateUtils, taskConstants
+│   │   ├── utils/               # dateUtils, dialogFocus, taskConstants
 │   │   ├── App.jsx
 │   │   ├── index.css
 │   │   └── main.jsx
+│   ├── tests/                   # Dashboard helper tests
 │   ├── .env.example
 │   └── package.json
 ├── server/
@@ -401,12 +402,14 @@ Backend integration tests run against an isolated `mongodb-memory-server` instan
 | Test Area | File | Tests | Coverage Highlights |
 | :--- | :--- | :---: | :--- |
 | **Authentication** | `server/tests/auth.test.js` | 12 | Registration, duplicate email, validation, login, expired and missing sessions, logout, and matching JWT and cookie lifetimes |
+| **Request parsing** | `server/tests/auth.test.js` | 2 | Malformed JSON and request size limits |
 | **Session configuration** | `server/tests/auth.test.js` | 2 | Duration units, default lifetime and invalid values |
-| **Tasks** | `server/tests/tasks.test.js` | 21 | Task CRUD, defaults, boundary lengths, leap-year/invalid dates, regex-escaped search, combined filters, sorting, pagination bounds, aggregation counts, User A/B isolation |
-| **Total** | | **35** | |
+| **Tasks** | `server/tests/tasks.test.js` | 22 | Task CRUD, completion and reopening, defaults, boundary lengths, leap-year/invalid dates, regex-escaped search, combined filters, sorting, pagination bounds, aggregation counts, User A/B isolation |
+| **Dashboard helpers** | `client/tests/dashboard.test.js` | 4 | Calendar dates, overdue labels and dialog keyboard navigation |
+| **Total** | | **42** | |
 
 ```bash
-npm test       # Run backend tests (Vitest + Supertest)
+npm test       # Run 38 backend tests and 4 frontend utility tests
 npm run lint   # Run frontend ESLint
 npm run build  # Build frontend production bundle (client/dist)
 ```
@@ -457,7 +460,7 @@ npm run build  # Build frontend production bundle (client/dist)
 | `npm --prefix client ci` | Root | Install frontend dependencies from lockfile |
 | `npm run dev` | Root | Run backend and frontend concurrently with persistent MongoDB |
 | `npm run dev:memory` | Root | Run backend and frontend concurrently with temporary in-memory MongoDB |
-| `npm test` | Root | Run backend unit and integration tests |
+| `npm test` | Root | Run backend and dashboard helper tests |
 | `npm run lint` | Root | Run ESLint across frontend source files |
 | `npm run build` | Root | Build production frontend bundle in `client/dist/` |
 | `npm --prefix server run seed -- --email=reviewer@example.com` | Root | Insert 15 sample tasks for an existing user in persistent MongoDB |
