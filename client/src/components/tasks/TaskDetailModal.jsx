@@ -1,11 +1,22 @@
-import { useEffect } from 'react';
-import { Calendar, Pencil, X } from 'lucide-react';
+import { useEffect, useRef } from 'react';
+import { Calendar, Pencil, Trash2, X } from 'lucide-react';
 import { formatDisplayDate, isTaskOverdue } from '../../utils/dateUtils.js';
 import { PriorityBadge, StatusBadge } from '../common/TaskBadges.jsx';
 
-export const TaskDetailModal = ({ task, onClose, onEdit }) => {
+export const TaskDetailModal = ({ task, onClose, onEdit, onDelete }) => {
+  const closeBtnRef = useRef(null);
+  const previousFocusRef = useRef(null);
+
   useEffect(() => {
     if (!task) return;
+
+    previousFocusRef.current = document.activeElement;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const timerId = setTimeout(() => {
+      closeBtnRef.current?.focus();
+    }, 10);
 
     const handleKeyDown = (event) => {
       if (event.key === 'Escape') {
@@ -14,7 +25,14 @@ export const TaskDetailModal = ({ task, onClose, onEdit }) => {
     };
 
     document.addEventListener('keydown', handleKeyDown);
-    return () => document.removeEventListener('keydown', handleKeyDown);
+    return () => {
+      clearTimeout(timerId);
+      document.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = prevOverflow;
+      if (previousFocusRef.current && typeof previousFocusRef.current.focus === 'function') {
+        previousFocusRef.current.focus();
+      }
+    };
   }, [task, onClose]);
 
   if (!task) return null;
@@ -33,7 +51,7 @@ export const TaskDetailModal = ({ task, onClose, onEdit }) => {
         }
       }}
     >
-      <div className="w-full max-w-lg rounded-2xl border border-[#E2E8F0] bg-white shadow-xl">
+      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-[#E2E8F0] bg-white shadow-xl">
         <div className="flex items-start justify-between gap-4 border-b border-[#E2E8F0] px-6 py-4">
           <div className="min-w-0">
             <h2 id="task-detail-title" className="break-words text-lg font-semibold text-[#0F172A]">
@@ -45,6 +63,7 @@ export const TaskDetailModal = ({ task, onClose, onEdit }) => {
             </div>
           </div>
           <button
+            ref={closeBtnRef}
             type="button"
             onClick={onClose}
             aria-label="Close task details"
@@ -59,7 +78,7 @@ export const TaskDetailModal = ({ task, onClose, onEdit }) => {
             <h3 className="text-xs font-semibold uppercase tracking-wider text-[#64748B]">
               Description
             </h3>
-            <p className="mt-1.5 whitespace-pre-wrap break-words text-sm leading-relaxed text-[#0F172A]">
+            <p className="mt-1.5 whitespace-pre-wrap break-words text-sm leading-relaxed text-[#334155]">
               {task.description ? task.description : 'No description provided.'}
             </p>
           </div>
@@ -79,25 +98,39 @@ export const TaskDetailModal = ({ task, onClose, onEdit }) => {
             </div>
           </div>
 
-          <div className="flex flex-col-reverse gap-2 border-t border-[#E2E8F0] pt-4 sm:flex-row sm:justify-end">
-            <button
-              type="button"
-              onClick={onClose}
-              className="rounded-lg border border-[#E2E8F0] bg-white px-4 py-2 text-sm font-medium text-[#0F172A] transition-colors hover:bg-[#F8FAFC]"
-            >
-              Close
-            </button>
+          <div className="flex flex-col-reverse gap-2 border-t border-[#E2E8F0] pt-4 sm:flex-row sm:items-center sm:justify-between">
             <button
               type="button"
               onClick={() => {
                 onClose();
-                onEdit(task);
+                onDelete(task);
               }}
-              className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#4F46E5] px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-[#4338CA]"
+              className="inline-flex min-h-[40px] items-center justify-center gap-2 rounded-lg border border-red-200 bg-white px-4 py-2 text-sm font-medium text-[#DC2626] transition-colors hover:bg-red-50"
             >
-              <Pencil className="h-4 w-4" />
-              Edit Task
+              <Trash2 className="h-4 w-4" />
+              Delete
             </button>
+
+            <div className="flex flex-col-reverse gap-2 sm:flex-row">
+              <button
+                type="button"
+                onClick={onClose}
+                className="min-h-[40px] rounded-lg border border-[#E2E8F0] bg-white px-4 py-2 text-sm font-medium text-[#0F172A] transition-colors hover:bg-[#F8FAFC]"
+              >
+                Close
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  onEdit(task);
+                }}
+                className="inline-flex min-h-[40px] items-center justify-center gap-2 rounded-lg bg-[#4F46E5] px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-[#4338CA]"
+              >
+                <Pencil className="h-4 w-4" />
+                Edit Task
+              </button>
+            </div>
           </div>
         </div>
       </div>

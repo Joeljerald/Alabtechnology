@@ -1,12 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
-import { extractCalendarDate, getTodayCalendarDate, isValidCalendarDate } from '../../utils/dateUtils.js';
+import {
+  extractCalendarDate,
+  getTodayCalendarDate,
+  isValidCalendarDate,
+} from '../../utils/dateUtils.js';
 import { TASK_PRIORITY_OPTIONS, TASK_STATUS_OPTIONS } from '../../utils/taskConstants.js';
 import { Spinner } from '../common/Spinner.jsx';
 
 export const TaskFormModal = ({ isOpen, task, onClose, onSubmit, isSubmitting }) => {
   const isEditing = Boolean(task);
   const titleInputRef = useRef(null);
+  const previousFocusRef = useRef(null);
 
   const [formData, setFormData] = useState({
     title: '',
@@ -19,6 +24,10 @@ export const TaskFormModal = ({ isOpen, task, onClose, onSubmit, isSubmitting })
 
   useEffect(() => {
     if (!isOpen) return;
+
+    previousFocusRef.current = document.activeElement;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
 
     if (task) {
       setFormData({
@@ -43,7 +52,13 @@ export const TaskFormModal = ({ isOpen, task, onClose, onSubmit, isSubmitting })
       titleInputRef.current?.focus();
     }, 10);
 
-    return () => clearTimeout(timerId);
+    return () => {
+      clearTimeout(timerId);
+      document.body.style.overflow = prevOverflow;
+      if (previousFocusRef.current && typeof previousFocusRef.current.focus === 'function') {
+        previousFocusRef.current.focus();
+      }
+    };
   }, [isOpen, task]);
 
   useEffect(() => {
@@ -118,11 +133,18 @@ export const TaskFormModal = ({ isOpen, task, onClose, onSubmit, isSubmitting })
         }
       }}
     >
-      <div className="w-full max-w-lg rounded-2xl border border-[#E2E8F0] bg-white shadow-xl">
-        <div className="flex items-center justify-between border-b border-[#E2E8F0] px-6 py-4">
-          <h2 id="task-modal-title" className="text-base font-semibold text-[#0F172A]">
-            {isEditing ? 'Edit Task' : 'Create New Task'}
-          </h2>
+      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-[#E2E8F0] bg-white shadow-xl">
+        <div className="flex items-start justify-between gap-4 border-b border-[#E2E8F0] px-6 py-4">
+          <div>
+            <h2 id="task-modal-title" className="text-base font-semibold text-[#0F172A]">
+              {isEditing ? 'Edit Task' : 'Create New Task'}
+            </h2>
+            <p className="mt-0.5 text-xs text-[#64748B]">
+              {isEditing
+                ? 'Update task details, status, or deadline.'
+                : 'Add a new task to your workspace.'}
+            </p>
+          </div>
           <button
             type="button"
             disabled={isSubmitting}
@@ -136,9 +158,12 @@ export const TaskFormModal = ({ isOpen, task, onClose, onSubmit, isSubmitting })
 
         <form onSubmit={handleSubmit} noValidate className="space-y-4 p-6">
           <div>
-            <label htmlFor="task-title" className="block text-sm font-medium text-[#0F172A]">
-              Title <span className="text-[#DC2626]">*</span>
-            </label>
+            <div className="flex items-center justify-between">
+              <label htmlFor="task-title" className="block text-sm font-medium text-[#0F172A]">
+                Title <span className="text-[#DC2626]">*</span>
+              </label>
+              <span className="text-xs text-[#64748B]">{formData.title.length}/120</span>
+            </div>
             <input
               ref={titleInputRef}
               id="task-title"
@@ -149,7 +174,7 @@ export const TaskFormModal = ({ isOpen, task, onClose, onSubmit, isSubmitting })
               onChange={handleChange}
               placeholder="e.g., Finalize API documentation"
               aria-invalid={Boolean(errors.title)}
-              className={`mt-1.5 block w-full rounded-lg border px-3.5 py-2 text-sm text-[#0F172A] placeholder:text-[#94A3B8] transition-colors ${
+              className={`mt-1.5 block h-10 w-full rounded-lg border px-3.5 text-sm text-[#0F172A] placeholder:text-[#94A3B8] transition-colors ${
                 errors.title
                   ? 'border-[#DC2626] focus:border-[#DC2626]'
                   : 'border-[#E2E8F0] focus:border-[#4F46E5]'
@@ -190,7 +215,7 @@ export const TaskFormModal = ({ isOpen, task, onClose, onSubmit, isSubmitting })
             )}
           </div>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label htmlFor="task-status" className="block text-sm font-medium text-[#0F172A]">
                 Status
@@ -200,7 +225,7 @@ export const TaskFormModal = ({ isOpen, task, onClose, onSubmit, isSubmitting })
                 name="status"
                 value={formData.status}
                 onChange={handleChange}
-                className="mt-1.5 block w-full rounded-lg border border-[#E2E8F0] bg-white px-3 py-2 text-sm text-[#0F172A] focus:border-[#4F46E5]"
+                className="mt-1.5 block h-10 w-full rounded-lg border border-[#E2E8F0] bg-white px-3 text-sm text-[#0F172A] focus:border-[#4F46E5]"
               >
                 {TASK_STATUS_OPTIONS.map((option) => (
                   <option key={option.value} value={option.value}>
@@ -222,7 +247,7 @@ export const TaskFormModal = ({ isOpen, task, onClose, onSubmit, isSubmitting })
                 name="priority"
                 value={formData.priority}
                 onChange={handleChange}
-                className="mt-1.5 block w-full rounded-lg border border-[#E2E8F0] bg-white px-3 py-2 text-sm text-[#0F172A] focus:border-[#4F46E5]"
+                className="mt-1.5 block h-10 w-full rounded-lg border border-[#E2E8F0] bg-white px-3 text-sm text-[#0F172A] focus:border-[#4F46E5]"
               >
                 {TASK_PRIORITY_OPTIONS.map((option) => (
                   <option key={option.value} value={option.value}>
@@ -231,31 +256,31 @@ export const TaskFormModal = ({ isOpen, task, onClose, onSubmit, isSubmitting })
                 ))}
               </select>
             </div>
+          </div>
 
-            <div>
-              <label
-                htmlFor="task-due-date"
-                className="block text-sm font-medium text-[#0F172A]"
-              >
-                Due Date <span className="text-[#DC2626]">*</span>
-              </label>
-              <input
-                id="task-due-date"
-                name="dueDate"
-                type="date"
-                value={formData.dueDate}
-                onChange={handleChange}
-                aria-invalid={Boolean(errors.dueDate)}
-                className={`mt-1.5 block w-full rounded-lg border px-3 py-2 text-sm text-[#0F172A] transition-colors ${
-                  errors.dueDate
-                    ? 'border-[#DC2626] focus:border-[#DC2626]'
-                    : 'border-[#E2E8F0] focus:border-[#4F46E5]'
-                }`}
-              />
-              {errors.dueDate && (
-                <p className="mt-1 text-xs text-[#DC2626]">{errors.dueDate}</p>
-              )}
-            </div>
+          <div>
+            <label
+              htmlFor="task-due-date"
+              className="block text-sm font-medium text-[#0F172A]"
+            >
+              Due Date <span className="text-[#DC2626]">*</span>
+            </label>
+            <input
+              id="task-due-date"
+              name="dueDate"
+              type="date"
+              value={formData.dueDate}
+              onChange={handleChange}
+              aria-invalid={Boolean(errors.dueDate)}
+              className={`mt-1.5 block h-10 w-full rounded-lg border px-3.5 text-sm text-[#0F172A] transition-colors ${
+                errors.dueDate
+                  ? 'border-[#DC2626] focus:border-[#DC2626]'
+                  : 'border-[#E2E8F0] focus:border-[#4F46E5]'
+              }`}
+            />
+            {errors.dueDate && (
+              <p className="mt-1 text-xs text-[#DC2626]">{errors.dueDate}</p>
+            )}
           </div>
 
           <div className="flex flex-col-reverse gap-2 border-t border-[#E2E8F0] pt-4 sm:flex-row sm:justify-end">
@@ -263,14 +288,14 @@ export const TaskFormModal = ({ isOpen, task, onClose, onSubmit, isSubmitting })
               type="button"
               disabled={isSubmitting}
               onClick={onClose}
-              className="rounded-lg border border-[#E2E8F0] bg-white px-4 py-2 text-sm font-medium text-[#0F172A] transition-colors hover:bg-[#F8FAFC] disabled:opacity-50"
+              className="min-h-[40px] rounded-lg border border-[#E2E8F0] bg-white px-4 py-2 text-sm font-medium text-[#0F172A] transition-colors hover:bg-[#F8FAFC] disabled:opacity-50"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#4F46E5] px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-[#4338CA] disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex min-h-[40px] items-center justify-center gap-2 rounded-lg bg-[#4F46E5] px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-[#4338CA] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {isSubmitting ? (
                 <>

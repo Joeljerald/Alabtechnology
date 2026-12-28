@@ -1,4 +1,14 @@
-import { AlertCircle, Calendar, ClipboardList, Eye, Pencil, Plus, RefreshCw, SearchX, Trash2 } from 'lucide-react';
+import {
+  AlertCircle,
+  Calendar,
+  ClipboardList,
+  Eye,
+  Pencil,
+  Plus,
+  RefreshCw,
+  SearchX,
+  Trash2,
+} from 'lucide-react';
 import { formatDisplayDate, isTaskOverdue } from '../../utils/dateUtils.js';
 import { PriorityBadge, StatusBadge } from '../common/TaskBadges.jsx';
 
@@ -65,10 +75,10 @@ export const TaskList = ({
             <SearchX className="h-6 w-6" />
           </div>
           <h3 className="mt-4 text-base font-semibold text-[#0F172A]">
-            No matching tasks found
+            No matching tasks
           </h3>
           <p className="mt-1 max-w-sm text-sm text-[#64748B]">
-            Try adjusting your search query or clearing active status and priority filters.
+            Try changing your search or filters.
           </p>
           <button
             type="button"
@@ -83,12 +93,12 @@ export const TaskList = ({
 
     return (
       <div className="flex flex-col items-center justify-center rounded-xl border border-[#E2E8F0] bg-white px-6 py-14 text-center shadow-sm">
-        <div className="flex h-12 w-12 items-center justify-center rounded-full bg-indigo-50 text-[#4F46E5]">
+        <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#EEF2FF] text-[#4F46E5]">
           <ClipboardList className="h-6 w-6" />
         </div>
         <h3 className="mt-4 text-base font-semibold text-[#0F172A]">No tasks yet</h3>
         <p className="mt-1 max-w-sm text-sm text-[#64748B]">
-          Create your first task to start tracking priorities, statuses, and due dates.
+          Create your first task to get started.
         </p>
         <button
           type="button"
@@ -96,7 +106,7 @@ export const TaskList = ({
           className="mt-5 inline-flex items-center gap-2 rounded-lg bg-[#4F46E5] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#4338CA]"
         >
           <Plus className="h-4 w-4" />
-          Create your first task
+          Create task
         </button>
       </div>
     );
@@ -104,148 +114,154 @@ export const TaskList = ({
 
   return (
     <>
-      {/* Desktop Table */}
-      <div className="hidden overflow-hidden rounded-xl border border-[#E2E8F0] bg-white shadow-sm md:block">
-        <div className="overflow-x-auto">
-          <table className="w-full border-collapse text-left">
-            <thead>
-              <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-xs font-semibold uppercase tracking-wider text-[#64748B]">
-                <th className="px-5 py-3.5">Task</th>
-                <th className="px-4 py-3.5">Status</th>
-                <th className="px-4 py-3.5">Priority</th>
-                <th className="px-4 py-3.5">Due Date</th>
-                <th className="px-5 py-3.5 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#E2E8F0]">
-              {tasks.map((task) => {
-                const overdue = isTaskOverdue(task.dueDate, task.status);
-                return (
-                  <tr
-                    key={task._id}
-                    className="group transition-colors hover:bg-slate-50/80"
-                  >
-                    <td className="max-w-md px-5 py-3.5">
+      {/* Desktop Table (1024px+) */}
+      <div className="hidden overflow-hidden rounded-xl border border-[#E2E8F0] bg-white shadow-sm lg:block">
+        <table className="w-full table-fixed border-collapse text-left">
+          <thead>
+            <tr className="border-b border-[#E2E8F0] bg-[#F8FAFC] text-xs font-semibold uppercase tracking-wider text-[#64748B]">
+              <th className="w-[44%] px-5 py-3.5">Task</th>
+              <th className="w-[14%] px-3 py-3.5">Status</th>
+              <th className="w-[12%] px-3 py-3.5">Priority</th>
+              <th className="w-[17%] px-3 py-3.5">Due Date</th>
+              <th className="w-[13%] px-5 py-3.5 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-[#E2E8F0]">
+            {tasks.map((task) => {
+              const overdue = isTaskOverdue(task.dueDate, task.status);
+              return (
+                <tr
+                  key={task._id}
+                  className="group transition-colors hover:bg-slate-50/80"
+                >
+                  <td className="px-5 py-3.5 align-middle">
+                    <button
+                      type="button"
+                      onClick={() => onViewTask(task)}
+                      className="block w-full min-w-0 text-left"
+                    >
+                      <p className="truncate text-sm font-medium text-[#0F172A] group-hover:text-[#4F46E5]">
+                        {task.title}
+                      </p>
+                      {task.description && (
+                        <p className="mt-0.5 truncate text-xs text-[#64748B]">
+                          {task.description}
+                        </p>
+                      )}
+                    </button>
+                  </td>
+                  <td className="whitespace-nowrap px-3 py-3.5 align-middle">
+                    <StatusBadge status={task.status} />
+                  </td>
+                  <td className="whitespace-nowrap px-3 py-3.5 align-middle">
+                    <PriorityBadge priority={task.priority} />
+                  </td>
+                  <td className="whitespace-nowrap px-3 py-3.5 align-middle">
+                    <div className="flex items-center gap-1.5 text-xs font-medium">
+                      <Calendar
+                        className={`h-3.5 w-3.5 shrink-0 ${
+                          overdue ? 'text-[#DC2626]' : 'text-[#64748B]'
+                        }`}
+                        aria-hidden="true"
+                      />
+                      <span className={overdue ? 'text-[#DC2626]' : 'text-[#334155]'}>
+                        {formatDisplayDate(task.dueDate)}
+                      </span>
+                      {overdue && (
+                        <span className="rounded bg-red-50 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-[#DC2626]">
+                          Overdue
+                        </span>
+                      )}
+                    </div>
+                  </td>
+                  <td className="whitespace-nowrap px-5 py-3.5 text-right align-middle">
+                    <div className="inline-flex items-center justify-end gap-1">
                       <button
                         type="button"
                         onClick={() => onViewTask(task)}
-                        className="block w-full text-left"
+                        title="View details"
+                        aria-label={`View ${task.title}`}
+                        className="rounded-lg p-1.5 text-[#64748B] transition-colors hover:bg-slate-100 hover:text-[#0F172A]"
                       >
-                        <p className="truncate text-sm font-medium text-[#0F172A] group-hover:text-[#4F46E5]">
-                          {task.title}
-                        </p>
-                        {task.description && (
-                          <p className="mt-0.5 truncate text-xs text-[#64748B]">
-                            {task.description}
-                          </p>
-                        )}
+                        <Eye className="h-4 w-4" />
                       </button>
-                    </td>
-                    <td className="whitespace-nowrap px-4 py-3.5">
-                      <StatusBadge status={task.status} />
-                    </td>
-                    <td className="whitespace-nowrap px-4 py-3.5">
-                      <PriorityBadge priority={task.priority} />
-                    </td>
-                    <td className="whitespace-nowrap px-4 py-3.5">
-                      <div className="flex items-center gap-1.5 text-xs font-medium">
-                        <Calendar
-                          className={`h-3.5 w-3.5 ${
-                            overdue ? 'text-[#DC2626]' : 'text-[#64748B]'
-                          }`}
-                          aria-hidden="true"
-                        />
-                        <span className={overdue ? 'text-[#DC2626]' : 'text-[#0F172A]'}>
-                          {formatDisplayDate(task.dueDate)}
-                        </span>
-                        {overdue && (
-                          <span className="rounded bg-red-50 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-[#DC2626]">
-                            Overdue
-                          </span>
-                        )}
-                      </div>
-                    </td>
-                    <td className="whitespace-nowrap px-5 py-3.5 text-right">
-                      <div className="inline-flex items-center justify-end gap-1">
-                        <button
-                          type="button"
-                          onClick={() => onViewTask(task)}
-                          aria-label={`View ${task.title}`}
-                          className="rounded-lg p-1.5 text-[#64748B] transition-colors hover:bg-slate-100 hover:text-[#0F172A]"
-                        >
-                          <Eye className="h-4 w-4" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => onEditTask(task)}
-                          aria-label={`Edit ${task.title}`}
-                          className="rounded-lg p-1.5 text-[#64748B] transition-colors hover:bg-indigo-50 hover:text-[#4F46E5]"
-                        >
-                          <Pencil className="h-4 w-4" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => onDeleteTask(task)}
-                          aria-label={`Delete ${task.title}`}
-                          className="rounded-lg p-1.5 text-[#64748B] transition-colors hover:bg-red-50 hover:text-[#DC2626]"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+                      <button
+                        type="button"
+                        onClick={() => onEditTask(task)}
+                        title="Edit task"
+                        aria-label={`Edit ${task.title}`}
+                        className="rounded-lg p-1.5 text-[#64748B] transition-colors hover:bg-[#EEF2FF] hover:text-[#4F46E5]"
+                      >
+                        <Pencil className="h-4 w-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onDeleteTask(task)}
+                        title="Delete task"
+                        aria-label={`Delete ${task.title}`}
+                        className="rounded-lg p-1.5 text-[#64748B] transition-colors hover:bg-red-50 hover:text-[#DC2626]"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
       </div>
 
-      {/* Mobile Cards */}
-      <div className="space-y-3 md:hidden">
+      {/* Mobile & Tablet Cards (<1024px) */}
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:hidden">
         {tasks.map((task) => {
           const overdue = isTaskOverdue(task.dueDate, task.status);
           return (
             <div
               key={task._id}
-              className="rounded-xl border border-[#E2E8F0] bg-white p-4 shadow-sm"
+              className="flex flex-col justify-between rounded-xl border border-[#E2E8F0] bg-white p-4 shadow-sm"
             >
-              <div className="flex items-start justify-between gap-3">
+              <div>
                 <button
                   type="button"
                   onClick={() => onViewTask(task)}
-                  className="min-w-0 flex-1 text-left"
+                  className="block w-full text-left"
                 >
-                  <h3 className="truncate text-sm font-semibold text-[#0F172A]">
+                  <h3 className="line-clamp-2 text-sm font-semibold leading-snug text-[#0F172A]">
                     {task.title}
                   </h3>
                   {task.description && (
-                    <p className="mt-1 line-clamp-2 text-xs text-[#64748B]">
+                    <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[#64748B]">
                       {task.description}
                     </p>
                   )}
                 </button>
-              </div>
 
-              <div className="mt-3 flex flex-wrap items-center gap-2">
-                <StatusBadge status={task.status} />
-                <PriorityBadge priority={task.priority} />
-                <span
-                  className={`inline-flex items-center gap-1 text-xs font-medium ${
+                <div className="mt-3 flex flex-wrap items-center gap-2">
+                  <StatusBadge status={task.status} />
+                  <PriorityBadge priority={task.priority} />
+                </div>
+
+                <div
+                  className={`mt-2.5 inline-flex items-center gap-1.5 text-xs font-medium ${
                     overdue ? 'text-[#DC2626]' : 'text-[#64748B]'
                   }`}
                 >
-                  <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
-                  {formatDisplayDate(task.dueDate)}
-                  {overdue && ' (Overdue)'}
-                </span>
+                  <Calendar className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>{formatDisplayDate(task.dueDate)}</span>
+                  {overdue && (
+                    <span className="rounded bg-red-50 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-[#DC2626]">
+                      Overdue
+                    </span>
+                  )}
+                </div>
               </div>
 
-              <div className="mt-3 flex items-center justify-end gap-2 border-t border-[#E2E8F0] pt-3">
+              <div className="mt-3.5 flex items-center justify-end gap-2 border-t border-[#E2E8F0] pt-3">
                 <button
                   type="button"
                   onClick={() => onViewTask(task)}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#E2E8F0] px-3 py-1.5 text-xs font-medium text-[#0F172A] hover:bg-[#F8FAFC]"
+                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[#E2E8F0] px-3 py-1.5 text-xs font-medium text-[#0F172A] transition-colors hover:bg-[#F8FAFC]"
                 >
                   <Eye className="h-3.5 w-3.5" />
                   View
@@ -253,7 +269,7 @@ export const TaskList = ({
                 <button
                   type="button"
                   onClick={() => onEditTask(task)}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#E2E8F0] px-3 py-1.5 text-xs font-medium text-[#4F46E5] hover:bg-indigo-50"
+                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[#E2E8F0] px-3 py-1.5 text-xs font-medium text-[#4F46E5] transition-colors hover:bg-[#EEF2FF]"
                 >
                   <Pencil className="h-3.5 w-3.5" />
                   Edit
@@ -261,7 +277,7 @@ export const TaskList = ({
                 <button
                   type="button"
                   onClick={() => onDeleteTask(task)}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-red-200 px-3 py-1.5 text-xs font-medium text-[#DC2626] hover:bg-red-50"
+                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-red-200 px-3 py-1.5 text-xs font-medium text-[#DC2626] transition-colors hover:bg-red-50"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                   Delete
