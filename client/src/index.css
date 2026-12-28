@@ -2,32 +2,81 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --tv-bg: #f7f8fc;
+  --tv-surface: #ffffff;
+  --tv-ink: #101828;
+  --tv-secondary: #475467;
+  --tv-supporting: #667085;
+  --tv-border: #e4e7ec;
+  --tv-primary: #4f46e5;
+  --tv-primary-hover: #4338ca;
+  --tv-primary-deep: #3730a3;
+  --tv-violet: #7c3aed;
+  --tv-focus-ring: rgba(79, 70, 229, 0.22);
+}
+
 @layer base {
   html {
     font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    color: #0F172A;
-    background-color: #F8FAFC;
+    color: var(--tv-ink);
+    background-color: var(--tv-bg);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    overflow-x: clip;
+  }
+
+  body {
+    overflow-x: clip;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
   }
 
   *:focus-visible {
-    outline: 2px solid #4F46E5;
+    outline: 2px solid var(--tv-primary);
     outline-offset: 2px;
   }
 }
 
-.bg-dot-pattern {
-  background-image: radial-gradient(rgba(148, 163, 184, 0.16) 1px, transparent 1px);
+.tv-auth-atmosphere {
+  background-color: #f7f8fc;
+  background-image:
+    radial-gradient(circle at 12% 16%, rgba(124, 58, 237, 0.11) 0%, transparent 44%),
+    radial-gradient(circle at 86% 14%, rgba(59, 130, 246, 0.11) 0%, transparent 42%),
+    radial-gradient(circle at 48% 90%, rgba(79, 70, 229, 0.08) 0%, transparent 50%);
+}
+
+.tv-dot-matrix {
+  background-image: radial-gradient(rgba(79, 70, 229, 0.13) 1px, transparent 1px);
   background-size: 20px 20px;
 }
 
-.bg-canvas-grid {
-  background-image: radial-gradient(rgba(148, 163, 184, 0.22) 1px, transparent 1px);
-  background-size: 24px 24px;
+.tv-wrap-anywhere {
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
-@keyframes floatCard {
+@keyframes tvShimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.tv-skeleton-shimmer {
+  background: linear-gradient(90deg, #f1f5f9 25%, #e6eaf2 50%, #f1f5f9 75%);
+  background-size: 200% 100%;
+  animation: tvShimmer 1.5s ease-in-out infinite;
+}
+
+@keyframes tvFloatGentle {
   0%,
   100% {
     transform: translateY(0px);
@@ -37,20 +86,77 @@
   }
 }
 
-.animate-float-card {
-  animation: floatCard 4s ease-in-out infinite;
+.tv-float-card {
+  animation: tvFloatGentle 5s ease-in-out infinite;
 }
 
-.animate-float-card:hover {
-  animation-play-state: paused;
-  transform: translateY(-6px);
+@keyframes tvEntrance {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.tv-modal-enter {
+  animation: tvEntrance 210ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes tvDropdownEnter {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.tv-dropdown-enter {
+  animation: tvDropdownEnter 160ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes tvBackdropEnter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.tv-backdrop-enter {
+  animation: tvBackdropEnter 180ms ease-out forwards;
+}
+
+@keyframes tvHeroReveal {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.tv-hero-reveal {
+  animation: tvHeroReveal 360ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-float-card,
-  .animate-float-card:hover {
-    animation: none;
-    transform: none;
-    transition: none;
+  .tv-float-card,
+  .tv-skeleton-shimmer,
+  .tv-modal-enter,
+  .tv-dropdown-enter,
+  .tv-backdrop-enter,
+  .tv-hero-reveal {
+    animation: none !important;
+    transform: none !important;
+    transition: none !important;
   }
 }

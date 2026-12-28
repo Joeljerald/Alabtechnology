@@ -5,7 +5,7 @@ const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api'
 export const api = axios.create({
   baseURL: API_BASE_URL,
   withCredentials: true,
-  timeout: 15000,
+  timeout: 45000,
   headers: {
     'Content-Type': 'application/json',
   },
@@ -39,8 +39,11 @@ export const getApiErrorMessage = (error, fallback = 'Something went wrong. Plea
   if (error.response?.data?.message) {
     return error.response.data.message;
   }
+  if (error.code === 'ECONNABORTED') {
+    return 'The server is still waking up and took too long to respond. Please try again.';
+  }
   if (error.code === 'ERR_NETWORK' || !error.response) {
-    return 'Unable to reach the server. Please check your connection and try again.';
+    return 'Unable to reach the server. Please check your connection or retry in a moment.';
   }
   return fallback;
 };

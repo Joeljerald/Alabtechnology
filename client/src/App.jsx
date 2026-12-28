@@ -28,9 +28,12 @@ export const App = () => (
           duration: 3500,
           style: {
             background: '#FFFFFF',
-            color: '#0F172A',
-            border: '1px solid #E2E8F0',
+            color: '#101828',
+            border: '1px solid #E4E7EC',
+            borderRadius: '12px',
+            boxShadow: '0 10px 28px -6px rgba(16, 24, 40, 0.12)',
             fontSize: '14px',
+            fontWeight: 500,
           },
         }}
       />
